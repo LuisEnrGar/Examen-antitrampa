@@ -1690,7 +1690,6 @@ CARLOS LOPEZ"></textarea>
     stopTimer();
     timerBadgeO.classList.remove('warning');
     timerBadgeQ.classList.remove('warning');
-    currentAttempt = saveAttempt(playerName);
     var totalQuestions = questions.length;
     var totalWeight = 0;
     questions.forEach(function(q){ totalWeight += q.weight || 10; });
@@ -1761,6 +1760,8 @@ CARLOS LOPEZ"></textarea>
     actualizarContadorAyudas();
     startExamTimer();
     showQuestion();
+    currentAttempt = saveAttempt(playerName);
+    fbStartAttempt(playerName, currentAttempt);
   }
 
   function startGame(){
@@ -2682,13 +2683,16 @@ CARLOS LOPEZ"></textarea>
       cb(n);
     }).catch(function(){ cb(local); });
   }
+  function fbStartAttempt(name, n){
+    if(!fbDb) return;
+    fbDb.collection('intentos').doc(name).set({ count: n }).catch(function(e){ console.warn(e); });
+  }
   function fbSetAttempt(name, n){
     if(!fbDb || !fbAuth || !fbAuth.currentUser) return;
     fbDb.collection('intentos').doc(name).set({ count: n }).catch(function(e){ console.warn(e); });
   }
   function fbFinish(name, attempt, ok, total, pts, max, grade, ayudas){
     if(!fbDb) return;
-    fbDb.collection('intentos').doc(name).set({ count: attempt }).catch(function(e){ console.warn(e); });
     fbDb.collection('resultados').add({ name: name, attempt: attempt, correct: ok, total: total, points: pts, max: max, grade: Number(grade.toFixed(1)), ayudas: ayudas, at: firebase.firestore.FieldValue.serverTimestamp() }).catch(function(e){ console.warn(e); });
   }
   function fbAfterUnlock(){
