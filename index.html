@@ -520,7 +520,7 @@ CARLOS LOPEZ"></textarea>
 
       <div class="change-code-section">
         <label><i class="fas fa-key"></i> Cambiar codigo del profesor</label>
-        <div class="current-code-display">Codigo actual: <strong id="currentCodeDisplay">EXA2026</strong></div>
+        <div class="current-code-display">Codigo actual: <strong id="currentCodeDisplay">GTU1995</strong></div>
         <div class="code-input-group">
           <input type="password" id="newCodeInput" placeholder="Nuevo codigo..." maxlength="20">
           <input type="password" id="confirmCodeInput" placeholder="Confirmar codigo..." maxlength="20">
@@ -565,7 +565,7 @@ CARLOS LOPEZ"></textarea>
 
 <script>
 (function(){
-  var EMBEDDED_DATA = {"questions":[{"question":"4. Cuantos huesos tiene aproximadamente el cuerpo humano adulto?","options":["A) 206","B) 150","C) 300","D) 180"],"correct":0,"weight":10},{"question":"7. Cual es el rio mas largo del mundo?","options":["A) Amazonas","B) Nilo","C) Yangtse","D) Misisipi"],"correct":0,"weight":10},{"question":"1. Cual es el planeta mas cercano al Sol?","options":["A) Venus","B) Marte","C) Mercurio","D) Tierra"],"correct":2,"weight":10},{"question":"2. En que continente se encuentra el desierto del Sahara?","options":["A) Asia","B) Oceania","C) America del Sur","D) Africa"],"correct":3,"weight":10},{"question":"6. En que ano llego el hombre a la Luna por primera vez?","options":["A) 1965","B) 1971","C) 1969","D) 1963"],"correct":2,"weight":10},{"question":"3. Quien pinto la Mona Lisa?","options":["A) Miguel Angel","B) Leonardo da Vinci","C) Van Gogh","D) Pablo Picasso"],"correct":1,"weight":10},{"question":"10. Cual es el resultado de 7 x 8?","options":["A) 48","B) 64","C) 56","D) 72"],"correct":2,"weight":10},{"question":"8. Que instrumento musical tiene cuerdas y se toca con arco?","options":["A) Guitarra","B) Piano","C) Violin","D) Flauta"],"correct":2,"weight":10},{"question":"5. Que gas es el mas abundante en la atmosfera terrestre?","options":["A) Oxigeno","B) Dioxido de carbono","C) Nitrogeno","D) Argon"],"correct":2,"weight":10},{"question":"9. Que pais tiene la mayor poblacion del mundo?","options":["A) Estados Unidos","B) India","C) Indonesia","D) Brasil"],"correct":1,"weight":10}],"adminCode":"EXA2026","title":"Examen GTU Pantilla","subtitle":"PONER PALABRAS CLAVES DE LA MATERIA","studentList":["JUAN PEREZ","MARIA GARCIA","CARLOS LOPEZ","ANA MARTINEZ","LUIS GARCIA","JORGE GARCIA","EDUARDO GARCIA","FERNANDA SALAZAR"]};
+  var EMBEDDED_DATA = {"questions":[{"question":"4. Cuantos huesos tiene aproximadamente el cuerpo humano adulto?","options":["A) 206","B) 150","C) 300","D) 180"],"correct":0,"weight":10},{"question":"7. Cual es el rio mas largo del mundo?","options":["A) Amazonas","B) Nilo","C) Yangtse","D) Misisipi"],"correct":0,"weight":10},{"question":"1. Cual es el planeta mas cercano al Sol?","options":["A) Venus","B) Marte","C) Mercurio","D) Tierra"],"correct":2,"weight":10},{"question":"2. En que continente se encuentra el desierto del Sahara?","options":["A) Asia","B) Oceania","C) America del Sur","D) Africa"],"correct":3,"weight":10},{"question":"6. En que ano llego el hombre a la Luna por primera vez?","options":["A) 1965","B) 1971","C) 1969","D) 1963"],"correct":2,"weight":10},{"question":"3. Quien pinto la Mona Lisa?","options":["A) Miguel Angel","B) Leonardo da Vinci","C) Van Gogh","D) Pablo Picasso"],"correct":1,"weight":10},{"question":"10. Cual es el resultado de 7 x 8?","options":["A) 48","B) 64","C) 56","D) 72"],"correct":2,"weight":10},{"question":"8. Que instrumento musical tiene cuerdas y se toca con arco?","options":["A) Guitarra","B) Piano","C) Violin","D) Flauta"],"correct":2,"weight":10},{"question":"5. Que gas es el mas abundante en la atmosfera terrestre?","options":["A) Oxigeno","B) Dioxido de carbono","C) Nitrogeno","D) Argon"],"correct":2,"weight":10},{"question":"9. Que pais tiene la mayor poblacion del mundo?","options":["A) Estados Unidos","B) India","C) Indonesia","D) Brasil"],"correct":1,"weight":10}],"adminCode":"GTU1995","title":"Examen GTU Pantilla","subtitle":"PONER PALABRAS CLAVES DE LA MATERIA","studentList":["JUAN PEREZ","MARIA GARCIA","CARLOS LOPEZ","ANA MARTINEZ","LUIS GARCIA","JORGE GARCIA","EDUARDO GARCIA","FERNANDA SALAZAR"]};
 
   var DEFAULT_QUESTIONS = [
     {"question":"1. Que es la mercadotecnia (marketing)?","options":["a) Solo hacer anuncios en television.","b) Vender productos a cualquier precio.","c) Un conjunto de actividades para crear, comunicar y entregar valor a los clientes.","d) Un departamento que solo maneja redes sociales."],"correct":2,"weight":10},
@@ -705,7 +705,7 @@ CARLOS LOPEZ"></textarea>
   var pendingReinicioName = '';
   var forcedDesktopView = false;
 
-  var ADMIN_CODE = 'GTU2024';
+  var ADMIN_CODE = 'GTU1995';
   var STUDENT_LIST_KEY = 'gtu_student_list';
   var ATTEMPTS_KEY = 'gtu_attempts';
   var QUESTIONS_KEY = 'gtu_questions';
@@ -2647,7 +2647,9 @@ CARLOS LOPEZ"></textarea>
   function fbLogin(pass){
     if(!fbAuth) return (pass === ADMIN_CODE) ? Promise.resolve() : Promise.reject();
     return fbAuth.signInWithEmailAndPassword(PROF_EMAIL, pass).then(function(){
-      return fbFetchConfig().then(function(found){ if(!found) return fbPushNow(); });
+      return fbFetchConfig().then(function(found){ if(!found) return fbPushNow(); }).then(function(){
+        if(localStorage.getItem('gtu_code_reset') !== 'gtu1995-v1'){ saveAdminCode('GTU1995'); lsSet('gtu_code_reset','gtu1995-v1'); return fbPushNow(); }
+      });
     }).then(function(){
       return fbDb.collection('intentos').get().then(function(qs){
         var m = {}; qs.forEach(function(d){ m[d.id] = d.data().count || 0; });
