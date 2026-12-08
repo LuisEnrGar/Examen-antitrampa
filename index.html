@@ -285,6 +285,9 @@
     .dyn-row{background:rgba(20,50,90,.6);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;color:#eaf0f5;font-weight:600}
     .dyn-row.ok{outline:2px solid #2e9b5e}.dyn-row.bad{outline:2px solid #b13e4b}
   </style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
 
@@ -433,11 +436,11 @@
   <div class="admin-content">
     <h2><i class="fas fa-chalkboard-teacher"></i> Panel del Profesor</h2>
     <div class="admin-code-input">
-      <input type="password" id="adminCodeInput" placeholder="Codigo del profesor..." maxlength="20" style="border-color: rgba(var(--c-accent-rgb), 0.3);" class="">
+      <input type="password" id="adminCodeInput" placeholder="Contrasena del profesor..." maxlength="64" style="border-color: rgba(var(--c-accent-rgb), 0.3);" class="">
       <button class="btn btn-secondary" id="adminUnlockBtn" style="width:auto; padding:12px 24px;"><i class="fas fa-unlock"></i></button>
     </div>
     <div id="adminLockedContent" style="display: block;">
-      <p style="color:#aac2db; text-align:center; padding:20px 0;"><i class="fas fa-lock" style="color:var(--c-accent); font-size:2rem; display:block; margin-bottom:10px;"></i>Ingresa el codigo del profesor para acceder a la administracion</p>
+      <p style="color:#aac2db; text-align:center; padding:20px 0;"><i class="fas fa-lock" style="color:var(--c-accent); font-size:2rem; display:block; margin-bottom:10px;"></i>Ingresa tu contrasena de profesor para acceder a la administracion</p>
     </div>
     <div id="adminUnlockedContent" style="display: none;">
       <div class="title-editor">
@@ -744,6 +747,7 @@ CARLOS LOPEZ"></textarea>
     Object.keys(map).forEach(function(id){ var el = document.getElementById(id); if(el) el.value = th[map[id]]; });
   }
   function saveTheme(){
+    fbSchedulePush();
     touchStamp();
     var th = {bg1:currentTheme.bg1, bg2:currentTheme.bg2, bg3:currentTheme.bg3, accent:currentTheme.accent, light:currentTheme.light};
     lsSet(THEME_KEY, JSON.stringify(th));
@@ -852,7 +856,7 @@ CARLOS LOPEZ"></textarea>
     if (!confirm('¿Reiniciar los intentos de "' + studentName + '" a 0?')) return;
 
     var attempts = getAttempts();
-    attempts[studentName] = 0;
+    attempts[studentName] = 0; fbSetAttempt(studentName,0);
     localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(attempts));
     renderStudentAttemptsList();
     mostrarNotificacion('Intentos de "' + studentName + '" reiniciados correctamente.');
@@ -865,7 +869,7 @@ CARLOS LOPEZ"></textarea>
     var list = getStudentList();
     var attempts = {};
     list.forEach(function(student) {
-      attempts[student] = 0;
+      attempts[student] = 0; fbSetAttempt(student,0);
     });
     localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(attempts));
     renderStudentAttemptsList();
@@ -1530,6 +1534,7 @@ CARLOS LOPEZ"></textarea>
   }
 
   function saveExamMinutes(n){
+    fbSchedulePush();
     touchStamp();
     examMinutes = parseMinutes(n);
     localStorage.setItem(EXAM_MINUTES_KEY, String(examMinutes));
@@ -1709,6 +1714,7 @@ CARLOS LOPEZ"></textarea>
       ayudaUsedRow.style.display = 'none';
     }
 
+    fbFinish(playerName, currentAttempt, correctCount, totalQuestions, finalScoreValue, maxPossible, grade, ayudasUsadas);
     showScreen('resultScreen');
     sessionStorage.removeItem(EXAM_STATE_KEY);
   }
@@ -1781,7 +1787,7 @@ CARLOS LOPEZ"></textarea>
       }catch(e){}
     }
 
-    var intentos = getAttemptCount(nameUpper);
+    fbAttempts(nameUpper, function(intentos){
     if(intentos === 0){
       iniciarExamen(nameUpper);
     }else{
@@ -1792,6 +1798,7 @@ CARLOS LOPEZ"></textarea>
       intentoError.classList.remove('show');
       intentoCodeInput.focus();
     }
+    });
   }
 
   function generateResultsImage(){
@@ -2318,7 +2325,10 @@ CARLOS LOPEZ"></textarea>
   function unlockAdminPanel(){
     if(alarmActive) return;
     var code = adminCodeInput.value.trim();
-    if(code === ADMIN_CODE){
+    fbLogin(code).then(function(){ doUnlock(true); }, function(){ doUnlock(false); });
+  }
+  function doUnlock(okLogin){
+    if(okLogin){
       adminLockedContent.style.display = 'none';
       adminUnlockedContent.style.display = 'block';
       loadStudentListInEditor();
@@ -2340,6 +2350,7 @@ CARLOS LOPEZ"></textarea>
       jsonMessage.textContent = '';
       updateTotalWeightDisplay();
       renderStudentAttemptsList();
+      fbAfterUnlock();
     }else{
       adminCodeInput.style.borderColor = '#ff4444';
       adminCodeInput.classList.add('shake');
@@ -2349,6 +2360,7 @@ CARLOS LOPEZ"></textarea>
   }
 
   function closeAdminPanel(){
+    fbLogout();
     adminPanel.classList.remove('active');
     adminLockedContent.style.display = 'block';
     adminUnlockedContent.style.display = 'none';
@@ -2514,7 +2526,7 @@ CARLOS LOPEZ"></textarea>
   });
 
   var STAMP_KEY = 'gtu_data_stamp';
-  function touchStamp(){ try{ localStorage.setItem(STAMP_KEY, String(Date.now())); }catch(e){} }
+  function touchStamp(){ try{ localStorage.setItem(STAMP_KEY, String(Date.now())); }catch(e){} fbSchedulePush(); }
   function syncFromLocal(){
     var ls = 0;
     try{ ls = parseInt(localStorage.getItem(STAMP_KEY) || '0', 10) || 0; }catch(e){}
@@ -2590,7 +2602,103 @@ CARLOS LOPEZ"></textarea>
     renderStudentAttemptsList();
   }
 
+  /* ===== FIREBASE ===== */
+  var PROF_EMAIL = 'profesor@examen.com';
+  var fbDb = null, fbAuth = null, fbTimer = null;
+  try{
+    firebase.initializeApp({
+      apiKey: "AIzaSyBL14NyMSPplA_wuQzSWIRjLsb9C_gIjyQ",
+      authDomain: "examen-antitrampas.firebaseapp.com",
+      projectId: "examen-antitrampas",
+      storageBucket: "examen-antitrampas.firebasestorage.app",
+      messagingSenderId: "548018474363",
+      appId: "1:548018474363:web:dd41c270910939b170c1de"
+    });
+    fbDb = firebase.firestore(); fbAuth = firebase.auth();
+  }catch(e){ fbDb = null; fbAuth = null; }
+
+  function fbApply(c){
+    if(!c) return;
+    if(c.questions && c.questions.length){ EMBEDDED_DATA.questions = c.questions; lsSet(QUESTIONS_KEY, JSON.stringify(c.questions)); }
+    if(c.studentList && c.studentList.length){ EMBEDDED_DATA.studentList = c.studentList; lsSet(STUDENT_LIST_KEY, JSON.stringify(c.studentList)); }
+    if(c.title){ EMBEDDED_DATA.title = c.title; lsSet(TITLE_KEY, c.title); }
+    if(c.subtitle){ EMBEDDED_DATA.subtitle = c.subtitle; lsSet(SUBTITLE_KEY, c.subtitle); }
+    if(c.adminCode){ EMBEDDED_DATA.adminCode = c.adminCode; lsSet(ADMIN_CODE_KEY, c.adminCode); }
+    if(c.examMinutes !== undefined){ EMBEDDED_DATA.examMinutes = c.examMinutes; lsSet(EXAM_MINUTES_KEY, String(c.examMinutes)); }
+    if(c.theme && validHex(c.theme.bg1)){ EMBEDDED_DATA.theme = c.theme; lsSet(THEME_KEY, JSON.stringify(c.theme)); }
+    if(!isInExam){ loadTheme(); loadExamMinutes(); loadAdminCode(); loadTitle(); loadQuestions(); }
+  }
+  function fbFetchConfig(){
+    return fbDb.collection('examen').doc('config').get().then(function(d){
+      if(d.exists){ try{ fbApply(JSON.parse(d.data().json)); }catch(e){} return true; }
+      return false;
+    });
+  }
+  function fbPushNow(){
+    if(!fbDb || !fbAuth || !fbAuth.currentUser) return Promise.resolve();
+    var th = null; try{ th = JSON.parse(localStorage.getItem(THEME_KEY) || 'null'); }catch(e){}
+    var c = { questions: getStoredQuestions() || questions, studentList: getStudentList(), title: EMBEDDED_DATA.title || '', subtitle: EMBEDDED_DATA.subtitle || '', adminCode: ADMIN_CODE, examMinutes: examMinutes, theme: th };
+    return fbDb.collection('examen').doc('config').set({ json: JSON.stringify(c), at: firebase.firestore.FieldValue.serverTimestamp() }).catch(function(e){ console.warn('No se pudo guardar en la nube', e); });
+  }
+  function fbSchedulePush(){
+    if(!fbAuth || !fbAuth.currentUser) return;
+    clearTimeout(fbTimer); fbTimer = setTimeout(fbPushNow, 1500);
+  }
+  function fbLogin(pass){
+    if(!fbAuth) return (pass === ADMIN_CODE) ? Promise.resolve() : Promise.reject();
+    return fbAuth.signInWithEmailAndPassword(PROF_EMAIL, pass).then(function(){
+      return fbFetchConfig().then(function(found){ if(!found) return fbPushNow(); });
+    }).then(function(){
+      return fbDb.collection('intentos').get().then(function(qs){
+        var m = {}; qs.forEach(function(d){ m[d.id] = d.data().count || 0; });
+        localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(m));
+      });
+    });
+  }
+  function fbLogout(){
+    if(!fbAuth || !fbAuth.currentUser) return;
+    clearTimeout(fbTimer);
+    fbPushNow().then(function(){ fbAuth.signOut(); });
+  }
+  function fbAttempts(name, cb){
+    var local = getAttemptCount(name);
+    if(!fbDb){ cb(local); return; }
+    fbDb.collection('intentos').doc(name).get().then(function(d){
+      var n = d.exists ? (d.data().count || 0) : 0;
+      var a = getAttempts(); a[name] = n; localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(a));
+      cb(n);
+    }).catch(function(){ cb(local); });
+  }
+  function fbSetAttempt(name, n){
+    if(!fbDb || !fbAuth || !fbAuth.currentUser) return;
+    fbDb.collection('intentos').doc(name).set({ count: n }).catch(function(e){ console.warn(e); });
+  }
+  function fbFinish(name, attempt, ok, total, pts, max, grade, ayudas){
+    if(!fbDb) return;
+    fbDb.collection('intentos').doc(name).set({ count: attempt }).catch(function(e){ console.warn(e); });
+    fbDb.collection('resultados').add({ name: name, attempt: attempt, correct: ok, total: total, points: pts, max: max, grade: Number(grade.toFixed(1)), ayudas: ayudas, at: firebase.firestore.FieldValue.serverTimestamp() }).catch(function(e){ console.warn(e); });
+  }
+  function fbAfterUnlock(){
+    if(!fbDb || document.getElementById('fbResBox')) return;
+    var box = document.createElement('div');
+    box.id = 'fbResBox'; box.style.cssText = 'margin-top:18px;';
+    box.innerHTML = '<button class="btn btn-secondary" id="fbResBtn" style="width:auto;padding:10px 20px;"><i class="fas fa-cloud-download-alt"></i> Ver resultados de los alumnos</button><div id="fbResOut" style="margin-top:10px;overflow-x:auto;"></div>';
+    adminUnlockedContent.appendChild(box);
+    document.getElementById('fbResBtn').addEventListener('click', function(){
+      var out = document.getElementById('fbResOut'); out.textContent = 'Cargando...';
+      fbDb.collection('resultados').orderBy('at','desc').limit(200).get().then(function(qs){
+        var h = '<table style="width:100%;border-collapse:collapse;font-size:.85rem;color:#fff;"><tr><th>Alumno</th><th>Int.</th><th>Aciertos</th><th>Puntos</th><th>Nota</th><th>Fecha</th></tr>';
+        qs.forEach(function(d){ var r = d.data(); var f = r.at && r.at.toDate ? r.at.toDate().toLocaleString() : '';
+          h += '<tr style="border-top:1px solid rgba(255,255,255,.15);text-align:center;"><td>'+esc(r.name)+'</td><td>'+esc(r.attempt)+'</td><td>'+esc(r.correct)+'/'+esc(r.total)+'</td><td>'+esc(r.points)+'/'+esc(r.max)+'</td><td>'+esc(r.grade)+'</td><td>'+esc(f)+'</td></tr>'; });
+        out.innerHTML = qs.empty ? 'Aun no hay resultados.' : h + '</table>';
+      }).catch(function(){ out.textContent = 'No se pudieron cargar los resultados.'; });
+    });
+  }
+  function fbBoot(){ if(fbDb) fbFetchConfig().catch(function(e){ console.warn(e); }); }
+  /* ===== FIN FIREBASE ===== */
+
   init();
+  fbBoot();
 })();
 </script>
 
