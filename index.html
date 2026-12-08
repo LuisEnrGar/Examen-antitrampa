@@ -1,0 +1,2597 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Examen GTU Pantilla PLANTILLA PARA EXAMEN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root{--c-bg1:#0a1a3a;--c-bg2:#1a3a7a;--c-bg3:#cc6600;--c-accent:#ff7b00;--c-accent-rgb:255,123,0;--c-light:#ffaa55;--c-dark:#b85a00;--c-hover:#ff8c1a}
+    .theme-editor{background:rgba(255,255,255,0.05);border-radius:20px;padding:20px;margin-top:20px;border:1px solid rgba(var(--c-accent-rgb),0.15)}
+    .theme-editor label.t-title{margin-top:0}
+    .theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+    .theme-grid .t-item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(0,0,0,0.3);border-radius:12px;padding:8px 12px;color:#c7d9e8;font-weight:600;font-size:.85rem}
+    .theme-grid input[type=color]{width:44px;height:30px;border:2px solid rgba(255,255,255,0.3);border-radius:8px;background:none;padding:0;cursor:pointer}
+    .theme-presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .theme-presets .preset{border:2px solid rgba(255,255,255,0.35);border-radius:30px;padding:6px 14px;color:#fff;font-weight:700;font-size:.8rem;cursor:pointer;font-family:inherit}
+    .theme-message{margin-top:8px;font-weight:600;color:#9bffb0;display:none;font-size:.9rem}
+    
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Quicksand',sans-serif;background:linear-gradient(145deg,var(--c-bg1) 0%,var(--c-bg2) 40%,var(--c-bg3) 80%,var(--c-accent) 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .trivia-card{background:rgba(255,255,255,0.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:48px;padding:25px 25px 30px;max-width:750px;width:100%;box-shadow:0 20px 40px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.1);position:relative;transition:max-width 0.3s ease}
+    .fixed-header{background:linear-gradient(135deg,var(--c-bg1),var(--c-bg2));border-radius:40px 40px 20px 20px;padding:14px 20px;margin:-25px -25px 20px -25px;text-align:center;border-bottom:4px solid var(--c-accent);box-shadow:0 8px 25px rgba(var(--c-accent-rgb),0.25);position:sticky;top:0;z-index:10}
+    .fixed-header h1{font-size:2rem;font-weight:800;color:#fff;text-shadow:0 2px 15px rgba(var(--c-accent-rgb),0.4);letter-spacing:2px;display:flex;align-items:center;justify-content:center;gap:12px}
+    .fixed-header h1 i{color:var(--c-accent);filter:drop-shadow(0 0 10px rgba(var(--c-accent-rgb),0.5))}
+    .fixed-header .sub-header{color:var(--c-light);font-size:.85rem;font-weight:600;letter-spacing:1px;opacity:.9}
+    .screen{display:none;flex-direction:column;align-items:center;gap:18px;animation:fadeSlide .4s ease}
+    .screen.active{display:flex}
+    @keyframes fadeSlide{0%{opacity:0;transform:translateY(25px) scale(.96)}100%{opacity:1;transform:translateY(0) scale(1)}}
+    .title{font-weight:700;font-size:2.2rem;color:#f5e9d8;text-shadow:0 4px 12px rgba(0,0,0,0.4);display:flex;align-items:center;gap:12px}
+    .title i{color:var(--c-accent);filter:drop-shadow(0 0 8px rgba(var(--c-accent-rgb),0.5))}
+    .sub{color:#c7d9e8;font-weight:600;font-size:1rem;background:rgba(var(--c-accent-rgb),0.15);padding:8px 20px;border-radius:60px;border:1px solid rgba(var(--c-accent-rgb),0.3)}
+    .input-group{width:100%;display:flex;flex-direction:column;gap:16px;margin:8px 0}
+    .input-field{background:rgba(255,255,255,0.08);border:2px solid rgba(var(--c-accent-rgb),0.3);border-radius:60px;padding:18px 24px;font-size:1.2rem;font-weight:600;color:#f0f6fc;outline:none;transition:.3s;font-family:'Quicksand',sans-serif;width:100%}
+    .input-field::placeholder{color:#a7c0d6;opacity:.7}
+    .input-field:focus{border-color:var(--c-accent);box-shadow:0 0 25px rgba(var(--c-accent-rgb),0.3);background:rgba(255,255,255,0.15)}
+    .input-field.error{border-color:#ff4444;box-shadow:0 0 25px rgba(255,68,68,0.3);background:rgba(255,68,68,0.1)}
+    .btn{background:var(--c-accent);border:none;border-radius:60px;padding:16px 32px;font-weight:700;font-size:1.3rem;color:#fff;cursor:pointer;transition:all .2s ease;box-shadow:0 6px 0 var(--c-dark),0 8px 24px rgba(var(--c-accent-rgb),0.4);display:inline-flex;align-items:center;justify-content:center;gap:12px;font-family:'Quicksand',sans-serif;width:100%}
+    .btn:hover{transform:translateY(-2px);box-shadow:0 8px 0 var(--c-dark),0 12px 32px rgba(var(--c-accent-rgb),0.5);background:var(--c-hover)}
+    .btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--c-dark)}
+    .btn:disabled{opacity:.5;transform:translateY(2px);box-shadow:0 4px 0 var(--c-dark);cursor:not-allowed}
+    .btn-secondary{background:var(--c-bg2);box-shadow:0 6px 0 #0a1a4a;color:#fff}
+    .btn-secondary:hover{background:#2a4a9a;box-shadow:0 8px 0 #0a1a4a}
+    .btn-danger{background:#b13e4b;box-shadow:0 6px 0 #6d1f2a;color:#fff}
+    .btn-danger:hover{background:#cc4d5a;box-shadow:0 8px 0 #6d1f2a}
+    .btn-success{background:#2e9b5e;box-shadow:0 6px 0 #1a6a3e;color:#fff}
+    .btn-success:hover{background:#3aad6e;box-shadow:0 8px 0 #1a6a3e}
+    .btn-ayuda{background:#6c5b7b;box-shadow:0 6px 0 #3d2c4a;color:#fff;font-size:.9rem;padding:10px 18px;width:auto;flex:1}
+    .btn-ayuda:hover{background:#8a7a9b;box-shadow:0 8px 0 #3d2c4a}
+    .btn-ayuda:disabled{opacity:.4;transform:translateY(2px);box-shadow:0 4px 0 #3d2c4a;cursor:not-allowed}
+    .question-box{background:rgba(10,25,55,0.7);backdrop-filter:blur(8px);border-radius:40px;padding:28px 20px;width:100%;border:2px solid rgba(var(--c-accent-rgb),0.25)}
+    .question-text{font-size:1.7rem;font-weight:700;color:#f5efe6;line-height:1.3;text-align:center;min-height:70px;display:flex;align-items:center;justify-content:center}
+    .options-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
+    .option-btn{background:rgba(20,50,90,0.92);border:2px solid rgba(20,50,90,0.92);outline:none;-webkit-tap-highlight-color:transparent;border-radius:30px;padding:18px 8px;font-weight:600;font-size:1.1rem;color:#eaf0f5;cursor:pointer;transition:background-color .15s ease;box-shadow:none;-webkit-appearance:none;appearance:none;font-family:'Quicksand',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}
+    @media (hover:hover){.option-btn:hover:not(:disabled){background:rgba(45,90,150,0.95);border-color:rgba(45,90,150,0.95)}}
+    .option-btn.correct{background:#2e9b5e;border-color:#2e9b5e;box-shadow:none;color:#fff}
+    .option-btn.wrong{background:#b13e4b;border-color:#b13e4b;box-shadow:none;color:#fff}
+    .option-btn.eliminated{background:rgba(80,80,80,0.6);border-color:rgba(80,80,80,0.6);color:#777;text-decoration:line-through;cursor:not-allowed;opacity:.45;box-shadow:none}
+    .option-btn.eliminated:hover{transform:none;background:rgba(80,80,80,0.6);border-color:rgba(80,80,80,0.6)}
+    .option-btn:disabled{cursor:not-allowed;box-shadow:none;transform:none;opacity:1}
+    .option-btn:disabled:not(.correct):not(.wrong):not(.eliminated){background:rgba(20,50,90,0.6);color:#b8c8d8;border-color:rgba(20,50,90,0.6)}
+    .option-btn.correct,.option-btn.wrong{transform:none !important}
+    .option-btn:focus,.option-btn:focus-visible{outline:none}
+    .status-bar{display:flex;justify-content:space-between;align-items:center;width:100%;background:rgba(0,0,0,0.3);backdrop-filter:blur(6px);padding:12px 20px;border-radius:60px;border:1px solid rgba(var(--c-accent-rgb),0.2);color:#d9e6f0;font-weight:600;flex-wrap:wrap;gap:10px}
+    .score-badge{background:var(--c-accent);color:#fff;padding:6px 20px;border-radius:60px;font-weight:700;font-size:1.1rem;box-shadow:inset 0 -3px 0 var(--c-dark)}
+    .timer-badge{background:rgba(var(--c-accent-rgb),0.15);padding:6px 18px;border-radius:60px;font-size:1.1rem;display:flex;align-items:center;gap:8px;border:1px solid rgba(var(--c-accent-rgb),0.3);min-width:70px;justify-content:center}
+    .timer-badge.warning{border-color:#ff4400;background:rgba(255,68,0,0.25);animation:pulse .8s infinite alternate}
+    @keyframes pulse{0%{opacity:.7;transform:scale(.98)}100%{opacity:1;transform:scale(1.02)}}
+    .player-name-badge{background:rgba(var(--c-accent-rgb),0.12);padding:4px 16px;border-radius:60px;font-size:.95rem;border:1px solid rgba(var(--c-accent-rgb),0.15)}
+    .result-stats{display:flex;flex-direction:column;align-items:center;gap:12px;background:rgba(0,0,0,0.3);padding:30px 20px;border-radius:48px;width:100%;border:2px solid rgba(var(--c-accent-rgb),0.2)}
+    .stat-item{display:flex;justify-content:space-between;width:100%;font-size:1.2rem;padding:6px 12px;border-bottom:1px solid rgba(255,255,255,0.05);color:#dce8f0}
+    .stat-item span:last-child{font-weight:700;color:var(--c-accent)}
+    .final-score{font-size:3.2rem;font-weight:700;color:#fff;text-shadow:0 0 30px rgba(var(--c-accent-rgb),0.4);margin:10px 0}
+    .grade-badge{background:rgba(var(--c-accent-rgb),0.2);border:2px solid var(--c-accent);border-radius:60px;padding:8px 28px;font-size:2rem;font-weight:700;color:#fff;box-shadow:0 0 35px rgba(var(--c-accent-rgb),0.25)}
+    .next-btn-container{width:100%;display:flex;justify-content:center;gap:12px;margin-top:5px;flex-wrap:wrap}
+    .btn-next{background:var(--c-bg2);box-shadow:0 6px 0 #0a1a4a;color:#fff;max-width:300px}
+    .btn-next:hover{background:#2a4a9a;box-shadow:0 8px 0 #0a1a4a}
+    .btn-next:disabled{opacity:.5;transform:translateY(2px);box-shadow:0 4px 0 #0a1a4a;cursor:not-allowed}
+    .timer-hidden{visibility:hidden}
+    .results-btn-container{width:100%;display:flex;justify-content:center;margin-top:10px}
+    .btn-results{background:var(--c-accent);box-shadow:0 6px 0 var(--c-dark);max-width:280px}
+    .btn-results:hover{background:var(--c-hover)}
+    .error-message{color:#ff6666;font-size:.9rem;font-weight:600;background:rgba(255,68,68,0.15);padding:10px 18px;border-radius:12px;border:1px solid rgba(255,68,68,0.3);display:none;width:100%;text-align:center}
+    .error-message.show{display:block}
+    #resultsCapture{position:fixed;left:-9999px;top:0;width:800px;background:linear-gradient(145deg,var(--c-bg1),var(--c-bg2));padding:30px;border-radius:20px;font-family:'Quicksand',sans-serif;z-index:999}
+    #resultsCapture .capture-header{text-align:center;border-bottom:3px solid var(--c-accent);padding-bottom:15px;margin-bottom:20px}
+    #resultsCapture .capture-header h1{color:#fff;font-size:2rem;display:flex;align-items:center;justify-content:center;gap:12px}
+    #resultsCapture .capture-header h1 i{color:var(--c-accent)}
+    #resultsCapture .capture-header .capture-sub{color:var(--c-light);font-size:.9rem}
+    #resultsCapture .capture-player{color:#fff;font-size:1.1rem;text-align:center;margin-bottom:15px;background:rgba(var(--c-accent-rgb),0.15);padding:8px;border-radius:10px;border:1px solid rgba(var(--c-accent-rgb),0.2)}
+    #resultsCapture .capture-question{background:rgba(255,255,255,0.05);border-radius:12px;padding:12px 15px;margin-bottom:8px;border-left:4px solid var(--c-accent)}
+    #resultsCapture .capture-question .q-text{color:#fff;font-weight:600;font-size:.95rem}
+    #resultsCapture .capture-question .q-answers{color:#c7d9e8;font-size:.85rem;margin-top:4px;display:flex;flex-wrap:wrap;gap:10px}
+    #resultsCapture .capture-question .q-answers span{padding:2px 10px;border-radius:15px;font-weight:600}
+    #resultsCapture .capture-question .q-answers .user-answer{background:rgba(var(--c-accent-rgb),0.2);border:1px solid var(--c-accent)}
+    #resultsCapture .capture-question .q-answers .correct-answer{background:#2e9b5e;border:2px solid #7dffb0;color:#fff}
+    #resultsCapture .capture-question .q-answers .incorrect-answer{background:#b13e4b;border:2px solid #ff8f9c;color:#fff}
+    #resultsCapture .capture-question .q-answers .pair-row{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+    #resultsCapture .capture-question .q-answers .pair-row .pair-l{background:none;border:none;padding:2px 0;color:#fff}
+    .admin-toggle{position:fixed;bottom:20px;right:20px;background:rgba(var(--c-accent-rgb),0.2);border:2px solid var(--c-accent);border-radius:50px;padding:12px 20px;color:var(--c-light);font-weight:600;cursor:pointer;backdrop-filter:blur(10px);transition:all .3s ease;z-index:100;font-size:.9rem;display:flex;align-items:center;gap:10px}
+    .admin-toggle:hover{background:rgba(var(--c-accent-rgb),0.4);transform:scale(1.05)}
+    .admin-panel{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);backdrop-filter:blur(15px);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
+    .admin-panel.active{display:flex}
+    .admin-panel .admin-content{background:linear-gradient(145deg,var(--c-bg1),var(--c-bg2));border-radius:40px;padding:40px;max-width:850px;width:100%;max-height:90vh;overflow-y:auto;border:2px solid var(--c-accent);box-shadow:0 0 60px rgba(var(--c-accent-rgb),0.2)}
+    .admin-panel .admin-content h2{color:#fff;font-size:1.8rem;text-align:center;margin-bottom:20px}
+    .admin-panel .admin-content h2 i{color:var(--c-accent)}
+    .admin-panel .admin-content label{color:#c7d9e8;font-weight:600;display:block;margin-top:15px;margin-bottom:5px}
+    .admin-panel .admin-content textarea{width:100%;padding:12px;border-radius:15px;border:2px solid rgba(var(--c-accent-rgb),0.3);background:rgba(255,255,255,0.08);color:#fff;font-family:'Quicksand',sans-serif;font-size:.95rem;min-height:150px;resize:vertical;outline:none}
+    .admin-panel .admin-content textarea:focus{border-color:var(--c-accent);box-shadow:0 0 20px rgba(var(--c-accent-rgb),0.2)}
+    .admin-panel .admin-content .admin-buttons{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+    .admin-panel .admin-content .admin-buttons .btn{flex:1;min-width:120px}
+    .admin-panel .admin-content .admin-buttons .btn-close{background:#444;box-shadow:0 6px 0 #222}
+    .admin-panel .admin-content .admin-buttons .btn-close:hover{background:#555}
+    .admin-panel .admin-content .admin-code-input{display:flex;gap:10px;margin:15px 0}
+    .admin-panel .admin-content .admin-code-input input{flex:1;padding:12px 18px;border-radius:30px;border:2px solid rgba(var(--c-accent-rgb),0.3);background:rgba(255,255,255,0.08);color:#fff;font-family:'Quicksand',sans-serif;font-size:1rem;outline:none}
+    .admin-panel .admin-content .admin-code-input input:focus{border-color:var(--c-accent)}
+    .admin-panel .admin-content .admin-code-input .btn{width:auto;padding:12px 24px}
+    .admin-panel .admin-content .student-count{color:var(--c-light);text-align:center;margin:10px 0;font-weight:600}
+    .admin-panel .admin-content .question-editor{background:rgba(255,255,255,0.05);border-radius:20px;padding:20px;margin-top:20px;border:1px solid rgba(var(--c-accent-rgb),0.15)}
+    .admin-panel .admin-content .question-editor .qe-item{background:rgba(0,0,0,0.3);border-radius:15px;padding:15px;margin-bottom:12px;border-left:4px solid var(--c-accent)}
+    .admin-panel .admin-content .question-editor .qe-item .qe-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .admin-panel .admin-content .question-editor .qe-item .qe-header .qe-num{color:var(--c-light);font-weight:700}
+    .admin-panel .admin-content .question-editor .qe-item .qe-header .qe-del{background:#b13e4b;border:none;border-radius:30px;padding:4px 14px;color:#fff;font-weight:700;cursor:pointer;font-size:.8rem;box-shadow:0 3px 0 #6d1f2a;transition:.15s}
+    .admin-panel .admin-content .question-editor .qe-item .qe-header .qe-del:hover{background:#cc4d5a;transform:scale(1.05)}
+    .admin-panel .admin-content .question-editor .qe-item .qe-question-input{width:100%;padding:10px 14px;border-radius:12px;border:2px solid rgba(var(--c-accent-rgb),0.2);background:rgba(255,255,255,0.06);color:#f0f6fc;font-family:'Quicksand',sans-serif;font-size:.95rem;margin-bottom:8px;outline:none}
+    .admin-panel .admin-content .question-editor .qe-item .qe-question-input:focus{border-color:var(--c-accent)}
+    .admin-panel .admin-content .question-editor .qe-item .qe-options{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .admin-panel .admin-content .question-editor .qe-item .qe-options input{padding:8px 12px;border-radius:10px;border:2px solid rgba(var(--c-accent-rgb),0.15);background:rgba(255,255,255,0.04);color:#d9e6f0;font-family:'Quicksand',sans-serif;font-size:.85rem;outline:none}
+    .admin-panel .admin-content .question-editor .qe-item .qe-options input:focus{border-color:var(--c-accent)}
+    .admin-panel .admin-content .question-editor .qe-item .qe-correct{display:flex;align-items:center;gap:10px;margin-top:8px;color:#c7d9e8;font-weight:600;flex-wrap:wrap}
+    .admin-panel .admin-content .question-editor .qe-item .qe-correct select{padding:6px 14px;border-radius:10px;border:2px solid rgba(var(--c-accent-rgb),0.3);background:rgba(0,0,0,0.4);color:#fff;font-family:'Quicksand',sans-serif;font-weight:600;outline:none}
+    .admin-panel .admin-content .question-editor .qe-item .qe-correct select:focus{border-color:var(--c-accent)}
+    .admin-panel .admin-content .question-editor .qe-item .qe-weight{display:flex;align-items:center;gap:10px;margin-top:8px;color:#c7d9e8;font-weight:600;flex-wrap:wrap}
+    .admin-panel .admin-content .question-editor .qe-item .qe-weight input{width:80px;padding:6px 10px;border-radius:10px;border:2px solid rgba(var(--c-accent-rgb),0.3);background:rgba(0,0,0,0.4);color:#fff;font-family:'Quicksand',sans-serif;font-weight:600;outline:none;text-align:center}
+    .admin-panel .admin-content .question-editor .qe-item .qe-weight input:focus{border-color:var(--c-accent)}
+    .admin-panel .admin-content .question-editor .qe-item .qe-weight .weight-info{color:#8fb0cc;font-size:.8rem;font-weight:400}
+    .admin-panel .admin-content .qe-actions{display:flex;gap:12px;margin-top:15px;flex-wrap:wrap}
+    .admin-panel .admin-content .qe-actions .btn{flex:1;min-width:100px;font-size:1rem;padding:12px 20px}
+    .change-code-section{background:rgba(255,255,255,0.05);border-radius:20px;padding:20px;margin-top:20px;border:1px solid rgba(var(--c-accent-rgb),0.15)}
+    .change-code-section .code-input-group{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .change-code-section .code-input-group input{flex:1;min-width:150px;padding:12px 18px;border-radius:30px;border:2px solid rgba(var(--c-accent-rgb),0.3);background:rgba(255,255,255,0.08);color:#fff;font-family:'Quicksand',sans-serif;font-size:1rem;outline:none}
+    .change-code-section .code-input-group input:focus{border-color:var(--c-accent)}
+    .change-code-section .code-input-group .btn{width:auto;padding:12px 24px;flex:0 1 auto}
+    .change-code-section .code-message{margin-top:10px;font-weight:600;font-size:.95rem;display:none}
+    .change-code-section .code-message.success{color:#2e9b5e;display:block}
+    .change-code-section .code-message.error{color:#ff4444;display:block}
+    .change-code-section .current-code-display{color:#c7d9e8;font-size:.9rem;background:rgba(var(--c-accent-rgb),0.1);padding:8px 15px;border-radius:10px;border:1px solid rgba(var(--c-accent-rgb),0.15);display:inline-block;margin-top:5px}
+    .change-code-section .current-code-display strong{color:var(--c-light)}
+    .download-section{margin-top:20px;padding-top:20px;border-top:2px solid rgba(var(--c-accent-rgb),0.2)}
+    .download-section .btn-download{background:#2e9b5e;box-shadow:0 6px 0 #1a6a3e;width:100%}
+    .download-section .btn-download:hover{background:#3aad6e;box-shadow:0 8px 0 #1a6a3e}
+    .download-section .btn-download i{margin-right:10px}
+    .json-section{margin-top:20px;padding-top:20px;border-top:2px solid rgba(var(--c-accent-rgb),0.2)}
+    .json-section label.json-title{display:block;font-weight:700;margin-bottom:6px}
+    .json-section .json-desc{color:#8fb0cc;font-size:.85rem;margin-bottom:12px}
+    .json-section .json-buttons{display:flex;gap:12px;flex-wrap:wrap}
+    .json-section .json-buttons .btn{flex:1;min-width:150px}
+    .json-section .json-check{display:flex;align-items:center;gap:8px;color:#aac2db;font-size:.85rem;margin-bottom:12px;cursor:pointer}
+    .json-section .json-check input{width:auto;margin:0}
+    .json-section .json-message{margin-top:10px;font-weight:600;font-size:.95rem;display:none}
+    .json-section .json-message.success{color:#2e9b5e;display:block}
+    .json-section .json-message.error{color:#ff4444;display:block}
+    .title-editor{background:rgba(255,255,255,0.05);border-radius:20px;padding:20px;margin-top:20px;border:1px solid rgba(var(--c-accent-rgb),0.15)}
+    .title-editor .title-input-group{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+    .title-editor .title-input-group input{padding:12px 18px;border-radius:30px;border:2px solid rgba(var(--c-accent-rgb),0.3);background:rgba(255,255,255,0.08);color:#fff;font-family:'Quicksand',sans-serif;font-size:1rem;outline:none;width:100%}
+    .title-editor .title-input-group input:focus{border-color:var(--c-accent)}
+    .title-editor .title-input-group .btn{width:auto;padding:12px 24px}
+    .title-editor .title-message{margin-top:10px;font-weight:600;font-size:.95rem;display:none}
+    .title-editor .title-message.success{color:#2e9b5e;display:block}
+    .title-editor .title-message.error{color:#ff4444;display:block}
+    @keyframes shake{0%,100%{transform:translateX(0)}10%,30%,50%,70%,90%{transform:translateX(-10px)}20%,40%,60%,80%{transform:translateX(10px)}}
+    .shake{animation:shake .8s cubic-bezier(.36,.07,.19,.97) both}
+    .abandon-alarm{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(255,0,0,0.4);z-index:9999;display:none;align-items:center;justify-content:center;animation:alarmFlash .3s ease-in-out infinite alternate;pointer-events:none}
+    .abandon-alarm.active{display:flex;pointer-events:auto}
+    @keyframes alarmFlash{0%{background:rgba(255,0,0,0.3)}100%{background:rgba(255,0,0,0.6)}}
+    .abandon-alarm .alarm-content{text-align:center;background:rgba(0,0,0,0.8);padding:40px 50px;border-radius:30px;border:4px solid #ff0000;box-shadow:0 0 80px rgba(255,0,0,0.4);max-width:500px;width:90%;pointer-events:auto}
+    .abandon-alarm .alarm-content .alarm-icon{font-size:4rem;color:#ff0000;animation:iconPulse .5s ease-in-out infinite alternate;display:block;margin-bottom:10px}
+    @keyframes iconPulse{0%{transform:scale(1)}100%{transform:scale(1.2)}}
+    .abandon-alarm .alarm-content h2{color:#fff;font-size:2rem;margin-bottom:10px}
+    .abandon-alarm .alarm-content .alarm-warning{color:var(--c-light);font-size:.9rem;margin-bottom:15px;background:rgba(255,0,0,0.15);padding:8px 15px;border-radius:10px;border:1px solid rgba(255,68,68,0.3)}
+    .abandon-alarm .alarm-content .alarm-warning i{margin-right:8px}
+    .abandon-alarm .alarm-content p{color:var(--c-light);font-size:1rem;margin-bottom:20px}
+    .abandon-alarm .alarm-content .alarm-input-group{display:flex;flex-direction:column;gap:12px}
+    .abandon-alarm .alarm-content .alarm-input-group input{padding:14px 20px;border-radius:30px;border:2px solid #ff4444;background:rgba(255,255,255,0.1);color:#fff;font-family:'Quicksand',sans-serif;font-size:1.1rem;outline:none;text-align:center}
+    .abandon-alarm .alarm-content .alarm-input-group input:focus{border-color:var(--c-accent)}
+    .abandon-alarm .alarm-content .alarm-input-group .btn{background:var(--c-accent);box-shadow:0 6px 0 var(--c-dark)}
+    .abandon-alarm .alarm-content .alarm-input-group .btn:hover{background:var(--c-hover)}
+    .abandon-alarm .alarm-content .alarm-error{color:#ff4444;font-size:.9rem;margin-top:8px;display:none}
+    .abandon-alarm .alarm-content .alarm-error.show{display:block}
+    .abandon-alarm .alarm-content .alarm-refresh-block{color:#ff6666;font-size:.85rem;margin-top:12px;padding:8px;background:rgba(255,0,0,0.1);border-radius:8px;border:1px dashed rgba(255,68,68,0.3)}
+    .abandon-alarm .alarm-content .alarm-refresh-block i{margin-right:6px}
+    .qtype-help{background:rgba(255,255,255,0.05);border:1px solid rgba(var(--c-accent-rgb),0.25);border-radius:15px;padding:10px 14px;margin:10px 0;color:#c7d9e8;font-size:.85rem}
+    .qtype-help summary{cursor:pointer;font-weight:700;color:var(--c-light)}
+    .qtype-help ul{margin:10px 0 0 18px;display:flex;flex-direction:column;gap:6px}
+    .qtype-help p{margin-top:8px;color:#8fb0cc}
+    .qtype-help code{background:rgba(0,0,0,0.35);padding:1px 6px;border-radius:6px;color:#ffd9b0}
+    .weight-summary{background:rgba(var(--c-accent-rgb),0.1);border-radius:10px;padding:10px 15px;margin:10px 0;border:1px solid rgba(var(--c-accent-rgb),0.2);color:#c7d9e8;font-size:.9rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px}
+    .weight-summary .total-weight{color:var(--c-light);font-weight:700}
+    .weight-summary .total-weight.valid{color:#2e9b5e}
+    .weight-summary .total-weight.invalid{color:#ff4444}
+    .ayuda-info{display:flex;align-items:center;gap:12px;background:rgba(108,91,123,0.2);padding:6px 16px 6px 20px;border-radius:30px;border:1px solid rgba(108,91,123,0.3);font-size:.85rem;color:#d9d0e0}
+    .ayuda-info i{color:#b8a0c8}
+    .ayuda-info .ayuda-count{font-weight:700;color:#e8d8f0;background:rgba(108,91,123,0.3);padding:0 10px;border-radius:12px}
+    .ayuda-info .ayuda-count.usada{color:var(--c-accent)}
+    .modal-ayuda{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);z-index:9998;display:none;align-items:center;justify-content:center;padding:20px}
+    .modal-ayuda.active{display:flex}
+    .modal-ayuda .modal-content{background:linear-gradient(145deg,#1a1a3a,#2a2a5a);border-radius:30px;padding:35px 40px;max-width:450px;width:100%;border:2px solid #6c5b7b;box-shadow:0 0 50px rgba(108,91,123,0.3);text-align:center}
+    .modal-ayuda .modal-content h3{color:#fff;font-size:1.5rem;margin-bottom:10px}
+    .modal-ayuda .modal-content h3 i{color:#b8a0c8;margin-right:10px}
+    .modal-ayuda .modal-content p{color:#c7d9e8;font-size:.95rem;margin-bottom:20px}
+    .modal-ayuda .modal-content .modal-input-group{display:flex;flex-direction:column;gap:12px}
+    .modal-ayuda .modal-content .modal-input-group input{padding:14px 20px;border-radius:30px;border:2px solid rgba(108,91,123,0.3);background:rgba(255,255,255,0.08);color:#fff;font-family:'Quicksand',sans-serif;font-size:1.1rem;outline:none;text-align:center}
+    .modal-ayuda .modal-content .modal-input-group input:focus{border-color:#b8a0c8}
+    .modal-ayuda .modal-content .modal-input-group .btn{font-size:1.1rem;padding:14px}
+    .modal-ayuda .modal-content .modal-error{color:#ff6666;font-size:.9rem;margin-top:10px;display:none}
+    .modal-ayuda .modal-content .modal-error.show{display:block}
+    .modal-ayuda .modal-content .modal-cancel{margin-top:12px;color:#8fb0cc;cursor:pointer;font-size:.9rem;display:inline-block;padding:6px 16px;border-radius:20px;transition:.2s}
+    .modal-ayuda .modal-content .modal-cancel:hover{background:rgba(255,255,255,0.05);color:#fff}
+    .modal-intento{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);z-index:9997;display:none;align-items:center;justify-content:center;padding:20px}
+    .modal-intento.active{display:flex}
+    .modal-intento .modal-content{background:linear-gradient(145deg,#1a1a3a,#2a2a5a);border-radius:30px;padding:35px 40px;max-width:450px;width:100%;border:2px solid var(--c-accent);box-shadow:0 0 50px rgba(var(--c-accent-rgb),0.2);text-align:center}
+    .modal-intento .modal-content h3{color:#fff;font-size:1.5rem;margin-bottom:10px}
+    .modal-intento .modal-content h3 i{color:var(--c-accent);margin-right:10px}
+    .modal-intento .modal-content p{color:#c7d9e8;font-size:.95rem;margin-bottom:20px}
+    .modal-intento .modal-content .modal-input-group{display:flex;flex-direction:column;gap:12px}
+    .modal-intento .modal-content .modal-input-group input{padding:14px 20px;border-radius:30px;border:2px solid rgba(var(--c-accent-rgb),0.3);background:rgba(255,255,255,0.08);color:#fff;font-family:'Quicksand',sans-serif;font-size:1.1rem;outline:none;text-align:center}
+    .modal-intento .modal-content .modal-input-group input:focus{border-color:var(--c-accent)}
+    .modal-intento .modal-content .modal-input-group .btn{font-size:1.1rem;padding:14px}
+    .modal-intento .modal-content .modal-error{color:#ff6666;font-size:.9rem;margin-top:10px;display:none}
+    .modal-intento .modal-content .modal-error.show{display:block}
+    .modal-reinicio{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);backdrop-filter:blur(10px);z-index:9996;display:none;align-items:center;justify-content:center;padding:20px}
+    .modal-reinicio.active{display:flex}
+    .modal-reinicio .modal-content{background:linear-gradient(145deg,#1a1a3a,#2a2a5a);border-radius:30px;padding:35px 40px;max-width:450px;width:100%;border:2px solid var(--c-accent);box-shadow:0 0 60px rgba(var(--c-accent-rgb),0.25);text-align:center}
+    .modal-reinicio .modal-content h3{color:#fff;font-size:1.5rem;margin-bottom:10px}
+    .modal-reinicio .modal-content h3 i{color:var(--c-accent);margin-right:10px}
+    .modal-reinicio .modal-content p{color:#c7d9e8;font-size:.95rem;margin-bottom:20px}
+    .modal-reinicio .modal-content .modal-input-group{display:flex;flex-direction:column;gap:12px}
+    .modal-reinicio .modal-content .modal-input-group input{padding:14px 20px;border-radius:30px;border:2px solid rgba(var(--c-accent-rgb),0.3);background:rgba(255,255,255,0.08);color:#fff;font-family:'Quicksand',sans-serif;font-size:1.1rem;outline:none;text-align:center}
+    .modal-reinicio .modal-content .modal-input-group input:focus{border-color:var(--c-accent)}
+    .modal-reinicio .modal-content .modal-input-group .btn{font-size:1.1rem;padding:14px}
+    .modal-reinicio .modal-content .modal-error{color:#ff6666;font-size:.9rem;margin-top:10px;display:none}
+    .modal-reinicio .modal-content .modal-error.show{display:block}
+    .modal-reinicio .modal-content .modal-cancel{margin-top:12px;color:#8fb0cc;cursor:pointer;font-size:.9rem;display:inline-block;padding:6px 16px;border-radius:20px;transition:.2s}
+    .modal-reinicio .modal-content .modal-cancel:hover{background:rgba(255,255,255,0.05);color:#fff}
+
+    .reset-attempts-section{background:rgba(255,255,255,0.05);border-radius:20px;padding:20px;margin-top:20px;border:1px solid rgba(var(--c-accent-rgb),0.15)}
+    .reset-attempts-section .student-attempt-item{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,0.05);color:#c7d9e8}
+    .reset-attempts-section .student-attempt-item .student-name{font-weight:600}
+    .reset-attempts-section .student-attempt-item .attempt-info{color:var(--c-light);font-weight:600}
+    .reset-attempts-section .student-attempt-item .btn-reset-attempt{background:#b13e4b;border:none;border-radius:20px;padding:4px 14px;color:#fff;font-weight:600;cursor:pointer;font-size:.8rem;box-shadow:0 3px 0 #6d1f2a;transition:.15s}
+    .reset-attempts-section .student-attempt-item .btn-reset-attempt:hover{background:#cc4d5a;transform:scale(1.05)}
+    .reset-attempts-section .btn-reset-all{background:#b13e4b;box-shadow:0 6px 0 #6d1f2a;color:#fff;width:auto;padding:10px 20px;font-size:.9rem;margin-top:10px}
+    .reset-attempts-section .btn-reset-all:hover{background:#cc4d5a;box-shadow:0 8px 0 #6d1f2a}
+
+    .time-editor{background:rgba(255,255,255,0.05);border-radius:20px;padding:20px;margin-top:20px;border:1px solid rgba(var(--c-accent-rgb),0.15)}
+    .time-editor .time-input-group{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+    .time-editor .time-input-group input{width:110px;padding:10px 14px;border-radius:30px;border:2px solid rgba(var(--c-accent-rgb),0.3);background:rgba(255,255,255,0.08);color:#fff;font-family:'Quicksand',sans-serif;font-size:1.1rem;font-weight:700;text-align:center;outline:none}
+    .time-editor .time-input-group input:focus{border-color:var(--c-accent)}
+    .time-editor .time-input-group span{color:#c7d9e8;font-weight:600}
+    .time-editor .time-input-group .btn{width:auto;padding:10px 20px;font-size:1rem}
+    .time-editor .time-hint{color:#8fb0cc;font-size:.82rem;margin-top:8px}
+    .time-editor .time-message{margin-top:8px;font-weight:600;color:#9bffb0;display:none}
+    .time-editor .time-message.show{display:block}
+    .timeup-banner{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:10000;background:#b13e4b;color:#fff;padding:14px 26px;border-radius:40px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.4);text-align:center;max-width:90%}
+    .attempts-summary{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+    .attempts-summary .sum-box{flex:1;min-width:110px;background:rgba(0,0,0,0.3);border:1px solid rgba(var(--c-accent-rgb),0.25);border-radius:15px;padding:10px 12px;text-align:center;color:#c7d9e8;font-size:.8rem;font-weight:600}
+    .attempts-summary .sum-box b{display:block;color:var(--c-light);font-size:1.5rem;line-height:1.2}
+    .attempt-badge{display:inline-flex;align-items:center;gap:6px;min-width:92px;justify-content:center;padding:4px 14px;border-radius:30px;font-weight:800;font-size:.9rem;color:#fff;background:#2a6a3a}
+    .attempt-badge.zero{background:rgba(255,255,255,0.12);color:#aac2db}
+    .attempt-badge.multi{background:var(--c-accent);color:#1a1a1a}
+    .attempt-badge.many{background:#b13e4b}
+    .reset-attempts-section .no-students-msg{color:#8fb0cc;text-align:center;padding:15px 0}
+
+    @media (max-width:550px){.options-grid{grid-template-columns:1fr}.question-text{font-size:1.3rem}.fixed-header h1{font-size:1.5rem}.fixed-header{padding:10px 15px}.admin-panel .admin-content{padding:20px}.admin-panel .admin-content .admin-buttons{flex-direction:column}.abandon-alarm .alarm-content{padding:25px 20px}.abandon-alarm .alarm-content h2{font-size:1.5rem}.admin-panel .admin-content .question-editor .qe-item .qe-options{grid-template-columns:1fr}.change-code-section .code-input-group{flex-direction:column}.change-code-section .code-input-group .btn{width:100%}.title-editor .title-input-group input{font-size:.9rem}.admin-panel .admin-content .question-editor .qe-item .qe-weight input{width:100%}.admin-panel .admin-content .question-editor .qe-item .qe-weight{flex-direction:column;align-items:stretch}.weight-summary{flex-direction:column;text-align:center}.next-btn-container{flex-direction:column;align-items:stretch}.btn-ayuda{width:100%}.ayuda-info{width:100%;justify-content:center}.modal-ayuda .modal-content{padding:25px 20px}.modal-intento .modal-content{padding:25px 20px}.modal-reinicio .modal-content{padding:25px 20px}}
+    .qe-text,.qe-area{width:100%;padding:10px 14px;border-radius:12px;border:2px solid rgba(var(--c-accent-rgb),.2);background:rgba(255,255,255,.06);color:#f0f6fc;font-family:inherit;font-size:.9rem;margin-top:8px;outline:none}
+    .qe-area{min-height:90px;resize:vertical}
+    .qe-type-select{padding:4px 10px;border-radius:10px;border:2px solid rgba(var(--c-accent-rgb),.3);background:rgba(0,0,0,.4);color:#fff;font-family:inherit;font-weight:600;max-width:190px}
+    .qe-head-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .btn-mini{background:var(--c-bg2);border:none;border-radius:20px;padding:5px 14px;color:#fff;font-weight:700;font-size:.8rem;cursor:pointer;font-family:inherit}
+    .dyn-box{width:100%;display:none;flex-direction:column;gap:12px}
+    .dyn-input,.dyn-sel{width:100%;padding:12px 16px;border-radius:18px;border:2px solid rgba(var(--c-accent-rgb),.3);background:rgba(255,255,255,.08);color:#fff;font-family:inherit;font-size:1rem;outline:none}
+    .dyn-sel option{color:#000}
+    .dyn-row{background:rgba(20,50,90,.6);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;color:#eaf0f5;font-weight:600}
+    .dyn-row.ok{outline:2px solid #2e9b5e}.dyn-row.bad{outline:2px solid #b13e4b}
+  </style>
+</head>
+<body>
+
+<div class="abandon-alarm" id="abandonAlarm">
+  <div class="alarm-content">
+    <i class="fas fa-exclamation-triangle alarm-icon"></i>
+    <h2>ALARMA ACTIVADA</h2>
+    <div class="alarm-warning"><i class="fas fa-ban"></i> NO SE PERMITE REFRESCAR LA PAGINA</div>
+    <p>Se ha detectado que intentaste salir del examen. Ingresa el codigo del profesor para silenciar la alarma.</p>
+    <div class="alarm-input-group">
+      <input type="password" id="alarmCodeInput" placeholder="Codigo del profesor..." maxlength="20">
+      <button class="btn" id="alarmSilenceBtn"><i class="fas fa-check"></i> Silenciar alarma</button>
+      <div class="alarm-error" id="alarmError">Codigo incorrecto. Intenta de nuevo.</div>
+    </div>
+    <div class="alarm-refresh-block"><i class="fas fa-exclamation-circle"></i> No se permite recargar la pagina mientras la alarma este activa</div>
+  </div>
+</div>
+
+<div class="modal-ayuda" id="modalAyuda">
+  <div class="modal-content">
+    <h3><i class="fas fa-hand-holding-heart"></i> Solicitar ayuda</h3>
+    <p>Ingresa el codigo del profesor para activar la ayuda. Se eliminaran dos opciones incorrectas.</p>
+    <div class="modal-input-group">
+      <input type="password" id="ayudaCodeInput" placeholder="Codigo del profesor..." maxlength="20">
+      <button class="btn btn-ayuda" id="ayudaConfirmBtn"><i class="fas fa-check"></i> Activar ayuda</button>
+      <div class="modal-error" id="ayudaError">Codigo incorrecto. Intenta de nuevo.</div>
+    </div>
+    <span class="modal-cancel" id="ayudaCancelBtn"><i class="fas fa-times"></i> Cancelar</span>
+  </div>
+</div>
+
+<div class="modal-intento" id="modalIntento">
+  <div class="modal-content">
+    <h3><i class="fas fa-lock"></i> Autorizacion requerida</h3>
+    <p>Este ya no es tu primer intento. Para comenzar un nuevo examen, ingresa el codigo del profesor.</p>
+    <div class="modal-input-group">
+      <input type="password" id="intentoCodeInput" placeholder="Codigo del profesor..." maxlength="20">
+      <button class="btn" id="intentoConfirmBtn"><i class="fas fa-unlock"></i> Autorizar intento</button>
+      <div class="modal-error" id="intentoError">Codigo incorrecto. Intenta de nuevo.</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-reinicio" id="modalReinicio">
+  <div class="modal-content">
+    <h3><i class="fas fa-undo-alt"></i> Reiniciar examen</h3>
+    <p>No has completado el examen anterior. Para volver a empezar, ingresa el codigo del profesor.</p>
+    <div class="modal-input-group">
+      <input type="password" id="reinicioCodeInput" placeholder="Codigo del profesor..." maxlength="20">
+      <button class="btn" id="reinicioConfirmBtn"><i class="fas fa-check"></i> Autorizar reinicio</button>
+      <div class="modal-error" id="reinicioError">Codigo incorrecto. Intenta de nuevo.</div>
+    </div>
+    <span class="modal-cancel" id="reinicioCancelBtn"><i class="fas fa-times"></i> Cancelar</span>
+  </div>
+</div>
+
+<div class="modal-intento" id="modalPeso">
+  <div class="modal-content">
+    <h3><i class="fas fa-percent"></i> Los valores no suman 100%</h3>
+    <p id="pesoMsg"></p>
+    <div class="modal-input-group">
+      <button class="btn" id="pesoAutoBtn" type="button"><i class="fas fa-magic"></i> Ajustar automaticamente</button>
+      <button class="btn btn-secondary" id="pesoFixBtn" type="button"><i class="fas fa-edit"></i> Corregir yo</button>
+    </div>
+  </div>
+</div>
+
+<div class="trivia-card" id="app" style="max-width: 750px;">
+  <div class="fixed-header">
+    <h1 id="examTitle"><i class="fas fa-graduation-cap"></i> Examen GTU Pantilla</h1>
+    <div class="sub-header" id="examSubtitle"><i class="fas fa-bullhorn"></i> PONER PALABRAS CLAVES DE LA MATERIA</div>
+  </div>
+
+  <div class="screen active" id="registerScreen">
+    <div class="title"><i class="fas fa-brain"></i> Bienvenido</div>
+    <div class="input-group">
+      <input type="text" class="input-field" id="playerNameInput" placeholder="Escribe tu nombre completo..." maxlength="50">
+      <div class="error-message" id="errorMessage">No estas autorizado para realizar este examen. Contacta a tu profesor.</div>
+      <button class="btn" id="startBtn"><i class="fas fa-play"></i> Comenzar examen</button>
+      
+      <button class="btn btn-secondary" id="toggleViewBtn" style="font-size: 0.95rem; padding: 12px 20px; margin-top: 4px;">
+        <i class="fas fa-desktop" id="deviceIcon"></i> <span id="deviceText">Versión de Computadora Detectada</span>
+      </button>
+
+  </div>
+  <div style="margin-top:8px; color:#8fb0cc; font-size:.8rem; text-align:center;"><i class="fas fa-info-circle"></i> Solo alumnos autorizados pueden realizar el examen</div>
+</div>
+
+  <div class="screen" id="questionScreen">
+    <div class="status-bar">
+      <span class="player-name-badge" id="displayNameQ"><i class="fas fa-user"></i> LUIS GARCIA</span>
+      <span class="score-badge" id="scoreDisplayQ"><i class="fas fa-star"></i> 0</span>
+      <span class="timer-badge" id="timerBadgeQ"><i class="fas fa-hourglass-half"></i> <span id="timerValueQ">--:--</span></span>
+    </div>
+    <div class="question-box"><div class="question-text" id="questionTextQ">9. Que pais tiene la mayor poblacion del mundo?</div></div>
+    <div style="width:100%; text-align:center; color:#aac2db; font-weight:500;"><span id="progressTextQ">Pregunta 1 de 10</span></div>
+    <div class="next-btn-container"><button class="btn btn-next" id="showOptionsBtn"><i class="fas fa-arrow-right"></i> Ver respuestas</button></div>
+  </div>
+
+  <div class="screen" id="optionsScreen">
+    <div class="status-bar">
+      <span class="player-name-badge" id="displayNameO"><i class="fas fa-user"></i> LUIS GARCIA</span>
+      <span class="score-badge" id="scoreDisplayO"><i class="fas fa-star"></i> 0</span>
+      <span class="timer-badge" id="timerBadgeO"><i class="fas fa-hourglass-half"></i> <span id="timerValueO">--:--</span></span>
+    </div>
+    <div class="question-box"><div class="question-text" id="questionTextO" style="font-size:1.3rem;">Cargando...</div></div>
+    <div class="dyn-box" id="dynAnswer"></div>
+    <div class="options-grid" id="optionsContainer">
+      <button class="option-btn" data-index="0">A</button>
+      <button class="option-btn" data-index="1">B</button>
+      <button class="option-btn" data-index="2">C</button>
+      <button class="option-btn" data-index="3">D</button>
+    </div>
+    <div style="width:100%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px;">
+      <span style="color:#aac2db; font-weight:500;" id="progressTextO">Pregunta 1 de 10</span>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div class="ayuda-info">
+          <i class="fas fa-life-ring"></i>
+          <span>Ayudas disponibles:</span>
+          <span class="ayuda-count" id="ayudaCountDisplay">2</span>
+        </div>
+        <button class="btn btn-ayuda" id="solicitarAyudaBtn" style="font-size:.8rem; padding:8px 16px;"><i class="fas fa-hand-holding-heart"></i> Pedir ayuda</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="resultScreen">
+    <div class="title" style="font-size:2rem;"><i class="fas fa-trophy"></i> Resultado</div>
+    <div class="result-stats">
+      <div class="final-score" id="finalScore">0</div>
+      <div class="grade-badge" id="gradeBadge">10</div>
+      <div class="stat-item"><span><i class="fas fa-user"></i> Jugador</span><span id="finalName">---</span></div>
+      <div class="stat-item"><span><i class="fas fa-check-circle"></i> Aciertos</span><span id="finalCorrect">0/10</span></div>
+      <div class="stat-item"><span><i class="fas fa-arrow-up"></i> Maxima puntuacion</span><span id="maxPossible">---</span></div>
+      <div class="stat-item"><span><i class="fas fa-percent"></i> Ponderacion</span><span id="finalWeightInfo">---</span></div>
+      <div class="stat-item"><span><i class="fas fa-redo"></i> Intento</span><span id="attemptNumber">#1</span></div>
+      <div class="stat-item" id="ayudaUsedRow" style="display:none;"><span><i class="fas fa-life-ring"></i> Ayudas usadas</span><span id="finalAyudaCount">0/2</span></div>
+    </div>
+    <div class="results-btn-container"><button class="btn btn-results" id="resultsBtn"><i class="fas fa-file-image"></i> Resultados</button></div>
+  </div>
+</div>
+
+<div class="admin-toggle" id="adminToggle"><i class="fas fa-user-graduate"></i> Profesor</div>
+
+<div class="admin-panel" id="adminPanel">
+  <div class="admin-content">
+    <h2><i class="fas fa-chalkboard-teacher"></i> Panel del Profesor</h2>
+    <div class="admin-code-input">
+      <input type="password" id="adminCodeInput" placeholder="Codigo del profesor..." maxlength="20" style="border-color: rgba(var(--c-accent-rgb), 0.3);" class="">
+      <button class="btn btn-secondary" id="adminUnlockBtn" style="width:auto; padding:12px 24px;"><i class="fas fa-unlock"></i></button>
+    </div>
+    <div id="adminLockedContent" style="display: block;">
+      <p style="color:#aac2db; text-align:center; padding:20px 0;"><i class="fas fa-lock" style="color:var(--c-accent); font-size:2rem; display:block; margin-bottom:10px;"></i>Ingresa el codigo del profesor para acceder a la administracion</p>
+    </div>
+    <div id="adminUnlockedContent" style="display: none;">
+      <div class="title-editor">
+        <label><i class="fas fa-edit"></i> Titulo y subtitulo del examen</label>
+        <div class="title-input-group">
+          <input type="text" id="examTitleInput" placeholder="Titulo del examen..." value="Examen GTU">
+          <input type="text" id="examSubtitleInput" placeholder="Subtitulo del examen..." value="PONER PALABRAS CLAVES DE LA MATERIA">
+          <button class="btn btn-secondary" id="updateTitleBtn"><i class="fas fa-save"></i> Actualizar titulo</button>
+        </div>
+        <div class="title-message" id="titleMessage"></div>
+      </div>
+
+      <div class="theme-editor">
+        <label class="t-title"><i class="fas fa-palette"></i> Colores del examen</label>
+        <div class="theme-grid">
+          <div class="t-item"><span>Fondo oscuro</span><input type="color" id="colBg1" value="#0a1a3a"></div>
+          <div class="t-item"><span>Fondo medio</span><input type="color" id="colBg2" value="#1a3a7a"></div>
+          <div class="t-item"><span>Fondo degradado</span><input type="color" id="colBg3" value="#cc6600"></div>
+          <div class="t-item"><span>Color principal</span><input type="color" id="colAccent" value="#ff7b00"></div>
+          <div class="t-item"><span>Color de textos</span><input type="color" id="colLight" value="#ffaa55"></div>
+        </div>
+        <div class="theme-presets" id="themePresets"></div>
+        <div class="time-hint" style="margin-top:8px;"><i class="fas fa-info-circle"></i> Los cambios se ven al instante y se guardan solos. "Descargar Examen" los incluye en el archivo.</div>
+        <div class="theme-message" id="themeMessage"></div>
+      </div>
+
+      <div class="time-editor">
+        <label style="margin-top:0;"><i class="fas fa-stopwatch"></i> Tiempo total del examen</label>
+        <div class="time-input-group">
+          <input type="number" id="examMinutesInput" min="0" max="600" step="1" value="30">
+          <span>minutos</span>
+          <button class="btn btn-secondary" id="saveExamTimeBtn"><i class="fas fa-save"></i> Guardar tiempo</button>
+        </div>
+        <div class="time-hint"><i class="fas fa-info-circle"></i> Al terminar el tiempo el examen se cierra y las respuestas se envian solas a resultados. Pon 0 para no limitar el tiempo.</div>
+        <div class="time-message" id="examTimeMessage"></div>
+      </div>
+
+      <div class="reset-attempts-section">
+        <label><i class="fas fa-clipboard-list"></i> Intentos de los alumnos</label>
+        <div class="attempts-summary" id="attemptsSummary"></div>
+        <p style="color:#8fb0cc; font-size:.85rem; margin-bottom:10px;">Aqui ves cuantos intentos ha completado cada alumno. Con "Reiniciar" su contador vuelve a 0 y puede presentar de nuevo sin autorizacion.</p>
+        <div id="studentAttemptsList"><div class="student-attempt-item"><span class="student-name">JUAN PEREZ</span><div style="display:flex; align-items:center; gap:12px;"><span class="attempt-info">Intentos: 0</span><button class="btn-reset-attempt" data-student="JUAN PEREZ"><i class="fas fa-undo"></i> Reiniciar</button></div></div><div class="student-attempt-item"><span class="student-name">MARIA GARCIA</span><div style="display:flex; align-items:center; gap:12px;"><span class="attempt-info">Intentos: 0</span><button class="btn-reset-attempt" data-student="MARIA GARCIA"><i class="fas fa-undo"></i> Reiniciar</button></div></div><div class="student-attempt-item"><span class="student-name">CARLOS LOPEZ</span><div style="display:flex; align-items:center; gap:12px;"><span class="attempt-info">Intentos: 0</span><button class="btn-reset-attempt" data-student="CARLOS LOPEZ"><i class="fas fa-undo"></i> Reiniciar</button></div></div><div class="student-attempt-item"><span class="student-name">ANA MARTINEZ</span><div style="display:flex; align-items:center; gap:12px;"><span class="attempt-info">Intentos: 0</span><button class="btn-reset-attempt" data-student="ANA MARTINEZ"><i class="fas fa-undo"></i> Reiniciar</button></div></div><div class="student-attempt-item"><span class="student-name">LUIS GARCIA</span><div style="display:flex; align-items:center; gap:12px;"><span class="attempt-info">Intentos: 0</span><button class="btn-reset-attempt" data-student="LUIS GARCIA"><i class="fas fa-undo"></i> Reiniciar</button></div></div><div class="student-attempt-item"><span class="student-name">JORGE GARCIA</span><div style="display:flex; align-items:center; gap:12px;"><span class="attempt-info">Intentos: 0</span><button class="btn-reset-attempt" data-student="JORGE GARCIA"><i class="fas fa-undo"></i> Reiniciar</button></div></div><div class="student-attempt-item"><span class="student-name">EDUARDO GARCIA</span><div style="display:flex; align-items:center; gap:12px;"><span class="attempt-info">Intentos: 0</span><button class="btn-reset-attempt" data-student="EDUARDO GARCIA"><i class="fas fa-undo"></i> Reiniciar</button></div></div><div class="student-attempt-item"><span class="student-name">FERNANDA SALAZAR</span><div style="display:flex; align-items:center; gap:12px;"><span class="attempt-info">Intentos: 0</span><button class="btn-reset-attempt" data-student="FERNANDA SALAZAR"><i class="fas fa-undo"></i> Reiniciar</button></div></div></div>
+        <button class="btn btn-danger btn-reset-all" id="resetAllAttemptsBtn"><i class="fas fa-trash-alt"></i> Reiniciar todos los intentos</button>
+      </div>
+
+      <label><i class="fas fa-users"></i> Lista de alumnos autorizados (mayusculas, sin acentos):</label>
+      <textarea id="studentListTextarea" placeholder="JUAN PEREZ
+MARIA GARCIA
+CARLOS LOPEZ"></textarea>
+      <div class="student-count" id="studentCount">Total: 8 alumnos</div>
+
+      <div class="question-editor" id="questionEditor">
+        <label style="margin-top:0;"><i class="fas fa-pencil-alt"></i> Editar preguntas del examen</label>
+        <details class="qtype-help">
+          <summary><i class="fas fa-circle-question"></i> Como usar cada tipo de pregunta</summary>
+          <ul>
+            <li><b>Opcion multiple:</b> escribe las 4 opciones (A-D) y elige la letra correcta en "Respuesta correcta". El alumno puede pedir ayuda (se quitan 2 opciones incorrectas).</li>
+            <li><b>Verdadero / Falso:</b> escribe una afirmacion y elige si es Verdadero o Falso. Se califica sola.</li>
+            <li><b>Pregunta abierta:</b> el alumno escribe su respuesta. En "Palabras clave" pon palabras separadas por coma: la nota es la proporcion de palabras que aparezcan en su texto (si pone 2 de 4, saca 50%). Si dejas las palabras clave vacias, la revision es manual. La "Respuesta modelo" es opcional y se muestra en los resultados.</li>
+            <li><b>Relacion de columnas:</b> una pareja por linea con =&gt;, por ejemplo <code>Concepto =&gt; Definicion</code>. El alumno elige la definicion de cada concepto en una lista. Minimo 2 parejas.</li>
+            <li><b>Unir opciones con parrafos:</b> igual que la anterior, pero a la izquierda va un parrafo: <code>Parrafo =&gt; Opcion correcta</code>. El alumno elige a que opcion corresponde cada parrafo.</li>
+            <li><b>Completar espacios:</b> una por linea, con ___ donde va el hueco: <code>La capital de Mexico es ___. =&gt; CDMX</code>. El alumno elige la palabra que falta.</li>
+          </ul>
+          <p>En las tres ultimas, "Opciones falsas extra" (separadas por coma) agrega distractores a la lista. Cada pareja correcta suma una parte proporcional de los puntos de la pregunta.</p>
+        </details>
+        <div class="weight-summary">
+          <span><i class="fas fa-weight-hanging"></i> Ponderacion total:</span>
+          <span><span class="total-weight valid" id="totalWeightDisplay">100%</span> <button class="btn-mini" id="autoWeightBtn" type="button"><i class="fas fa-magic"></i> Reparto automatico</button></span>
+        </div>
+        <div id="questionListContainer"><div class="qe-item" data-index="0"><div class="qe-header"><span class="qe-num">Pregunta 1</span><button class="qe-del" data-index="0"><i class="fas fa-trash"></i> Eliminar</button></div><input class="qe-question-input" type="text" value="4. Cuantos huesos tiene aproximadamente el cuerpo humano adulto?" placeholder="Escribe la pregunta..."><div class="qe-options"><input type="text" class="qe-opt-input" data-optindex="0" value="A) 206" placeholder="Opcion A"><input type="text" class="qe-opt-input" data-optindex="1" value="B) 150" placeholder="Opcion B"><input type="text" class="qe-opt-input" data-optindex="2" value="C) 300" placeholder="Opcion C"><input type="text" class="qe-opt-input" data-optindex="3" value="D) 180" placeholder="Opcion D"></div><div class="qe-correct"><span>Respuesta correcta:</span><select class="qe-correct-select"><option value="0" selected="">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></div><div class="qe-weight"><span><i class="fas fa-weight-hanging"></i> Ponderacion (pts):</span><input type="number" class="qe-weight-input" value="10" min="1" max="100" step="1"><span class="weight-info">(Suma total debe ser 100)</span></div></div><div class="qe-item" data-index="1"><div class="qe-header"><span class="qe-num">Pregunta 2</span><button class="qe-del" data-index="1"><i class="fas fa-trash"></i> Eliminar</button></div><input class="qe-question-input" type="text" value="7. Cual es el rio mas largo del mundo?" placeholder="Escribe la pregunta..."><div class="qe-options"><input type="text" class="qe-opt-input" data-optindex="0" value="A) Amazonas" placeholder="Opcion A"><input type="text" class="qe-opt-input" data-optindex="1" value="B) Nilo" placeholder="Opcion B"><input type="text" class="qe-opt-input" data-optindex="2" value="C) Yangtse" placeholder="Opcion C"><input type="text" class="qe-opt-input" data-optindex="3" value="D) Misisipi" placeholder="Opcion D"></div><div class="qe-correct"><span>Respuesta correcta:</span><select class="qe-correct-select"><option value="0" selected="">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></div><div class="qe-weight"><span><i class="fas fa-weight-hanging"></i> Ponderacion (pts):</span><input type="number" class="qe-weight-input" value="10" min="1" max="100" step="1"><span class="weight-info">(Suma total debe ser 100)</span></div></div><div class="qe-item" data-index="2"><div class="qe-header"><span class="qe-num">Pregunta 3</span><button class="qe-del" data-index="2"><i class="fas fa-trash"></i> Eliminar</button></div><input class="qe-question-input" type="text" value="1. Cual es el planeta mas cercano al Sol?" placeholder="Escribe la pregunta..."><div class="qe-options"><input type="text" class="qe-opt-input" data-optindex="0" value="A) Venus" placeholder="Opcion A"><input type="text" class="qe-opt-input" data-optindex="1" value="B) Marte" placeholder="Opcion B"><input type="text" class="qe-opt-input" data-optindex="2" value="C) Mercurio" placeholder="Opcion C"><input type="text" class="qe-opt-input" data-optindex="3" value="D) Tierra" placeholder="Opcion D"></div><div class="qe-correct"><span>Respuesta correcta:</span><select class="qe-correct-select"><option value="0">A</option><option value="1">B</option><option value="2" selected="">C</option><option value="3">D</option></select></div><div class="qe-weight"><span><i class="fas fa-weight-hanging"></i> Ponderacion (pts):</span><input type="number" class="qe-weight-input" value="10" min="1" max="100" step="1"><span class="weight-info">(Suma total debe ser 100)</span></div></div><div class="qe-item" data-index="3"><div class="qe-header"><span class="qe-num">Pregunta 4</span><button class="qe-del" data-index="3"><i class="fas fa-trash"></i> Eliminar</button></div><input class="qe-question-input" type="text" value="2. En que continente se encuentra el desierto del Sahara?" placeholder="Escribe la pregunta..."><div class="qe-options"><input type="text" class="qe-opt-input" data-optindex="0" value="A) Asia" placeholder="Opcion A"><input type="text" class="qe-opt-input" data-optindex="1" value="B) Oceania" placeholder="Opcion B"><input type="text" class="qe-opt-input" data-optindex="2" value="C) America del Sur" placeholder="Opcion C"><input type="text" class="qe-opt-input" data-optindex="3" value="D) Africa" placeholder="Opcion D"></div><div class="qe-correct"><span>Respuesta correcta:</span><select class="qe-correct-select"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3" selected="">D</option></select></div><div class="qe-weight"><span><i class="fas fa-weight-hanging"></i> Ponderacion (pts):</span><input type="number" class="qe-weight-input" value="10" min="1" max="100" step="1"><span class="weight-info">(Suma total debe ser 100)</span></div></div><div class="qe-item" data-index="4"><div class="qe-header"><span class="qe-num">Pregunta 5</span><button class="qe-del" data-index="4"><i class="fas fa-trash"></i> Eliminar</button></div><input class="qe-question-input" type="text" value="6. En que ano llego el hombre a la Luna por primera vez?" placeholder="Escribe la pregunta..."><div class="qe-options"><input type="text" class="qe-opt-input" data-optindex="0" value="A) 1965" placeholder="Opcion A"><input type="text" class="qe-opt-input" data-optindex="1" value="B) 1971" placeholder="Opcion B"><input type="text" class="qe-opt-input" data-optindex="2" value="C) 1969" placeholder="Opcion C"><input type="text" class="qe-opt-input" data-optindex="3" value="D) 1963" placeholder="Opcion D"></div><div class="qe-correct"><span>Respuesta correcta:</span><select class="qe-correct-select"><option value="0">A</option><option value="1">B</option><option value="2" selected="">C</option><option value="3">D</option></select></div><div class="qe-weight"><span><i class="fas fa-weight-hanging"></i> Ponderacion (pts):</span><input type="number" class="qe-weight-input" value="10" min="1" max="100" step="1"><span class="weight-info">(Suma total debe ser 100)</span></div></div><div class="qe-item" data-index="5"><div class="qe-header"><span class="qe-num">Pregunta 6</span><button class="qe-del" data-index="5"><i class="fas fa-trash"></i> Eliminar</button></div><input class="qe-question-input" type="text" value="3. Quien pinto la Mona Lisa?" placeholder="Escribe la pregunta..."><div class="qe-options"><input type="text" class="qe-opt-input" data-optindex="0" value="A) Miguel Angel" placeholder="Opcion A"><input type="text" class="qe-opt-input" data-optindex="1" value="B) Leonardo da Vinci" placeholder="Opcion B"><input type="text" class="qe-opt-input" data-optindex="2" value="C) Van Gogh" placeholder="Opcion C"><input type="text" class="qe-opt-input" data-optindex="3" value="D) Pablo Picasso" placeholder="Opcion D"></div><div class="qe-correct"><span>Respuesta correcta:</span><select class="qe-correct-select"><option value="0">A</option><option value="1" selected="">B</option><option value="2">C</option><option value="3">D</option></select></div><div class="qe-weight"><span><i class="fas fa-weight-hanging"></i> Ponderacion (pts):</span><input type="number" class="qe-weight-input" value="10" min="1" max="100" step="1"><span class="weight-info">(Suma total debe ser 100)</span></div></div><div class="qe-item" data-index="6"><div class="qe-header"><span class="qe-num">Pregunta 7</span><button class="qe-del" data-index="6"><i class="fas fa-trash"></i> Eliminar</button></div><input class="qe-question-input" type="text" value="10. Cual es el resultado de 7 x 8?" placeholder="Escribe la pregunta..."><div class="qe-options"><input type="text" class="qe-opt-input" data-optindex="0" value="A) 48" placeholder="Opcion A"><input type="text" class="qe-opt-input" data-optindex="1" value="B) 64" placeholder="Opcion B"><input type="text" class="qe-opt-input" data-optindex="2" value="C) 56" placeholder="Opcion C"><input type="text" class="qe-opt-input" data-optindex="3" value="D) 72" placeholder="Opcion D"></div><div class="qe-correct"><span>Respuesta correcta:</span><select class="qe-correct-select"><option value="0">A</option><option value="1">B</option><option value="2" selected="">C</option><option value="3">D</option></select></div><div class="qe-weight"><span><i class="fas fa-weight-hanging"></i> Ponderacion (pts):</span><input type="number" class="qe-weight-input" value="10" min="1" max="100" step="1"><span class="weight-info">(Suma total debe ser 100)</span></div></div><div class="qe-item" data-index="7"><div class="qe-header"><span class="qe-num">Pregunta 8</span><button class="qe-del" data-index="7"><i class="fas fa-trash"></i> Eliminar</button></div><input class="qe-question-input" type="text" value="8. Que instrumento musical tiene cuerdas y se toca con arco?" placeholder="Escribe la pregunta..."><div class="qe-options"><input type="text" class="qe-opt-input" data-optindex="0" value="A) Guitarra" placeholder="Opcion A"><input type="text" class="qe-opt-input" data-optindex="1" value="B) Piano" placeholder="Opcion B"><input type="text" class="qe-opt-input" data-optindex="2" value="C) Violin" placeholder="Opcion C"><input type="text" class="qe-opt-input" data-optindex="3" value="D) Flauta" placeholder="Opcion D"></div><div class="qe-correct"><span>Respuesta correcta:</span><select class="qe-correct-select"><option value="0">A</option><option value="1">B</option><option value="2" selected="">C</option><option value="3">D</option></select></div><div class="qe-weight"><span><i class="fas fa-weight-hanging"></i> Ponderacion (pts):</span><input type="number" class="qe-weight-input" value="10" min="1" max="100" step="1"><span class="weight-info">(Suma total debe ser 100)</span></div></div><div class="qe-item" data-index="8"><div class="qe-header"><span class="qe-num">Pregunta 9</span><button class="qe-del" data-index="8"><i class="fas fa-trash"></i> Eliminar</button></div><input class="qe-question-input" type="text" value="5. Que gas es el mas abundante en la atmosfera terrestre?" placeholder="Escribe la pregunta..."><div class="qe-options"><input type="text" class="qe-opt-input" data-optindex="0" value="A) Oxigeno" placeholder="Opcion A"><input type="text" class="qe-opt-input" data-optindex="1" value="B) Dioxido de carbono" placeholder="Opcion B"><input type="text" class="qe-opt-input" data-optindex="2" value="C) Nitrogeno" placeholder="Opcion C"><input type="text" class="qe-opt-input" data-optindex="3" value="D) Argon" placeholder="Opcion D"></div><div class="qe-correct"><span>Respuesta correcta:</span><select class="qe-correct-select"><option value="0">A</option><option value="1">B</option><option value="2" selected="">C</option><option value="3">D</option></select></div><div class="qe-weight"><span><i class="fas fa-weight-hanging"></i> Ponderacion (pts):</span><input type="number" class="qe-weight-input" value="10" min="1" max="100" step="1"><span class="weight-info">(Suma total debe ser 100)</span></div></div><div class="qe-item" data-index="9"><div class="qe-header"><span class="qe-num">Pregunta 10</span><button class="qe-del" data-index="9"><i class="fas fa-trash"></i> Eliminar</button></div><input class="qe-question-input" type="text" value="9. Que pais tiene la mayor poblacion del mundo?" placeholder="Escribe la pregunta..."><div class="qe-options"><input type="text" class="qe-opt-input" data-optindex="0" value="A) Estados Unidos" placeholder="Opcion A"><input type="text" class="qe-opt-input" data-optindex="1" value="B) India" placeholder="Opcion B"><input type="text" class="qe-opt-input" data-optindex="2" value="C) Indonesia" placeholder="Opcion C"><input type="text" class="qe-opt-input" data-optindex="3" value="D) Brasil" placeholder="Opcion D"></div><div class="qe-correct"><span>Respuesta correcta:</span><select class="qe-correct-select"><option value="0">A</option><option value="1" selected="">B</option><option value="2">C</option><option value="3">D</option></select></div><div class="qe-weight"><span><i class="fas fa-weight-hanging"></i> Ponderacion (pts):</span><input type="number" class="qe-weight-input" value="10" min="1" max="100" step="1"><span class="weight-info">(Suma total debe ser 100)</span></div></div></div>
+        <div class="qe-actions">
+          <button class="btn" id="addQuestionBtn"><i class="fas fa-plus-circle"></i> Agregar pregunta</button>
+          <button class="btn btn-secondary" id="saveQuestionsBtn"><i class="fas fa-save"></i> Guardar preguntas</button>
+          <button class="btn btn-danger" id="resetQuestionsBtn"><i class="fas fa-undo"></i> Restablecer</button>
+        </div>
+      </div>
+
+      <div class="change-code-section">
+        <label><i class="fas fa-key"></i> Cambiar codigo del profesor</label>
+        <div class="current-code-display">Codigo actual: <strong id="currentCodeDisplay">EXA2026</strong></div>
+        <div class="code-input-group">
+          <input type="password" id="newCodeInput" placeholder="Nuevo codigo..." maxlength="20">
+          <input type="password" id="confirmCodeInput" placeholder="Confirmar codigo..." maxlength="20">
+          <button class="btn btn-secondary" id="changeCodeBtn"><i class="fas fa-save"></i> Cambiar codigo</button>
+        </div>
+        <div class="code-message success" id="codeChangeMessage">Codigo cambiado exitosamente a: EXA2026</div>
+      </div>
+
+      <div class="download-section">
+        <button class="btn btn-success btn-download" id="downloadExamBtn"><i class="fas fa-download"></i> Descargar Examen</button>
+        <div style="color:#8fb0cc; font-size:.8rem; text-align:center; margin-top:8px;"><i class="fas fa-info-circle"></i> Descarga un archivo HTML con todos los cambios guardados</div>
+      </div>
+
+      <div class="json-section">
+        <label class="json-title"><i class="fas fa-file-code"></i> Exportar / Importar datos (JSON)</label>
+        <p class="json-desc">Guarda preguntas, titulo, subtitulo, lista de alumnos e intentos en un archivo JSON, o carga uno para restaurarlos.</p>
+        <label class="json-check"><input type="checkbox" id="jsonIncludeCode"> Incluir el codigo del profesor en el archivo</label>
+        <div class="json-buttons">
+          <button class="btn btn-success" id="exportJsonBtn"><i class="fas fa-file-export"></i> Exportar JSON</button>
+          <button class="btn btn-secondary" id="importJsonBtn"><i class="fas fa-file-import"></i> Importar JSON</button>
+        </div>
+        <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;">
+        <div class="json-message" id="jsonMessage"></div>
+      </div>
+
+      <div class="admin-buttons">
+        <button class="btn" id="saveStudentListBtn"><i class="fas fa-save"></i> Guardar lista</button>
+        <button class="btn btn-close" id="closeAdminBtn"><i class="fas fa-times"></i> Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="resultsCapture">
+  <div class="capture-header">
+    <h1 id="captureExamTitle"><i class="fas fa-graduation-cap"></i> EXAMEN DEL ALUMNO: Examen GTU Pantilla</h1>
+    <div class="capture-sub" id="captureExamSubtitle">PONER PALABRAS CLAVES DE LA MATERIA</div>
+  </div>
+  <div class="capture-player" id="capturePlayer">Jugador: ---</div>
+  <div id="captureQuestions"></div>
+</div>
+
+<script>
+(function(){
+  var EMBEDDED_DATA = {"questions":[{"question":"4. Cuantos huesos tiene aproximadamente el cuerpo humano adulto?","options":["A) 206","B) 150","C) 300","D) 180"],"correct":0,"weight":10},{"question":"7. Cual es el rio mas largo del mundo?","options":["A) Amazonas","B) Nilo","C) Yangtse","D) Misisipi"],"correct":0,"weight":10},{"question":"1. Cual es el planeta mas cercano al Sol?","options":["A) Venus","B) Marte","C) Mercurio","D) Tierra"],"correct":2,"weight":10},{"question":"2. En que continente se encuentra el desierto del Sahara?","options":["A) Asia","B) Oceania","C) America del Sur","D) Africa"],"correct":3,"weight":10},{"question":"6. En que ano llego el hombre a la Luna por primera vez?","options":["A) 1965","B) 1971","C) 1969","D) 1963"],"correct":2,"weight":10},{"question":"3. Quien pinto la Mona Lisa?","options":["A) Miguel Angel","B) Leonardo da Vinci","C) Van Gogh","D) Pablo Picasso"],"correct":1,"weight":10},{"question":"10. Cual es el resultado de 7 x 8?","options":["A) 48","B) 64","C) 56","D) 72"],"correct":2,"weight":10},{"question":"8. Que instrumento musical tiene cuerdas y se toca con arco?","options":["A) Guitarra","B) Piano","C) Violin","D) Flauta"],"correct":2,"weight":10},{"question":"5. Que gas es el mas abundante en la atmosfera terrestre?","options":["A) Oxigeno","B) Dioxido de carbono","C) Nitrogeno","D) Argon"],"correct":2,"weight":10},{"question":"9. Que pais tiene la mayor poblacion del mundo?","options":["A) Estados Unidos","B) India","C) Indonesia","D) Brasil"],"correct":1,"weight":10}],"adminCode":"EXA2026","title":"Examen GTU Pantilla","subtitle":"PONER PALABRAS CLAVES DE LA MATERIA","studentList":["JUAN PEREZ","MARIA GARCIA","CARLOS LOPEZ","ANA MARTINEZ","LUIS GARCIA","JORGE GARCIA","EDUARDO GARCIA","FERNANDA SALAZAR"]};
+
+  var DEFAULT_QUESTIONS = [
+    {"question":"1. Que es la mercadotecnia (marketing)?","options":["a) Solo hacer anuncios en television.","b) Vender productos a cualquier precio.","c) Un conjunto de actividades para crear, comunicar y entregar valor a los clientes.","d) Un departamento que solo maneja redes sociales."],"correct":2,"weight":10},
+    {"question":"2. Cual es el objetivo principal del patrocinio?","options":["a) Ganar dinero directamente por la venta de productos.","b) Asociar una marca con un evento, persona o causa para aumentar su visibilidad y reputacion.","c) Reducir los precios de los productos.","d) Competir con otras marcas en precios bajos."],"correct":1,"weight":10},
+    {"question":"3. Que es un patrocinador?","options":["a) La persona que organiza un evento deportivo.","b) La marca o empresa que aporta recursos (dinero, productos o servicios) a cambio de exposicion.","c) El publico que asiste a un concierto.","d) Un empleado que vende boletos."],"correct":1,"weight":10},
+    {"question":"4. Que significa la mezcla de mercadotecnia o 4P?","options":["a) Precio, Promocion, Plaza y Producto.","b) Personas, Proceso, Publicidad y Precio.","c) Producto, Patrocinio, Posicionamiento y Precio.","d) Promocion, Patrocinio, Plaza y Producto."],"correct":0,"weight":10},
+    {"question":"5. Cual es un beneficio del patrocinio para una marca?","options":["a) Mayor recordacion de marca y buena imagen.","b) Ahorrar dinero en produccion.","c) Eliminar a la competencia.","d) Reducir el numero de empleados."],"correct":0,"weight":10},
+    {"question":"6. Que tipo de patrocinio apoya a un equipo deportivo?","options":["a) Patrocinio filantropico.","b) Patrocinio cultural.","c) Patrocinio deportivo.","d) Patrocinio ambiental."],"correct":2,"weight":10},
+    {"question":"7. Que es el mercado meta?","options":["a) El lugar donde se venden los productos.","b) El grupo especifico de clientes al que una empresa dirige sus esfuerzos de marketing.","c) Todos los consumidores del mundo.","d) La lista de proveedores de una empresa."],"correct":1,"weight":10},
+    {"question":"8. Por qué una empresa busca patrocinar un evento importante?","options":["a) Para gastar dinero sin razon.","b) Para aparecer en los medios y conectar emocionalmente con la audiencia.","c) Para evitar hacer publicidad.","d) Para reducir sus impuestos automaticamente."],"correct":1,"weight":10},
+    {"question":"9. Que es la imagen de marca?","options":["a) El logotipo de la empresa.","b) La percepcion que los consumidores tienen de una marca.","c) El precio mas bajo del mercado.","d) El numero de empleados de la empresa."],"correct":1,"weight":10},
+    {"question":"10. Cual es una diferencia entre publicidad y patrocinio?","options":["a) La publicidad es gratis y el patrocinio es caro.","b) La publicidad compra espacio en medios; el patrocinio se asocia a un evento o causa.","c) El patrocinio no genera reconocimiento de marca.","d) No hay diferencia, son lo mismo."],"correct":1,"weight":10}
+  ];
+
+  var registerScreen = document.getElementById('registerScreen');
+  var questionScreen = document.getElementById('questionScreen');
+  var optionsScreen = document.getElementById('optionsScreen');
+  var resultScreen = document.getElementById('resultScreen');
+
+  var playerNameInput = document.getElementById('playerNameInput');
+  var startBtn = document.getElementById('startBtn');
+  var errorMessage = document.getElementById('errorMessage');
+
+  var displayNameQ = document.getElementById('displayNameQ');
+  var scoreDisplayQ = document.getElementById('scoreDisplayQ');
+  var questionTextQ = document.getElementById('questionTextQ');
+  var progressTextQ = document.getElementById('progressTextQ');
+  var showOptionsBtn = document.getElementById('showOptionsBtn');
+
+  var displayNameO = document.getElementById('displayNameO');
+  var scoreDisplayO = document.getElementById('scoreDisplayO');
+  var timerValueO = document.getElementById('timerValueO');
+  var timerBadgeO = document.getElementById('timerBadgeO');
+  var questionTextO = document.getElementById('questionTextO');
+  var progressTextO = document.getElementById('progressTextO');
+  var optionsBtns = document.querySelectorAll('.option-btn');
+
+  var finalName = document.getElementById('finalName');
+  var finalCorrect = document.getElementById('finalCorrect');
+  var finalScore = document.getElementById('finalScore');
+  var gradeBadge = document.getElementById('gradeBadge');
+  var maxPossibleSpan = document.getElementById('maxPossible');
+  var finalWeightInfo = document.getElementById('finalWeightInfo');
+  var attemptNumber = document.getElementById('attemptNumber');
+  var resultsBtn = document.getElementById('resultsBtn');
+  var finalAyudaCount = document.getElementById('finalAyudaCount');
+  var ayudaUsedRow = document.getElementById('ayudaUsedRow');
+
+  var examTitle = document.getElementById('examTitle');
+  var examSubtitle = document.getElementById('examSubtitle');
+  var captureExamTitle = document.getElementById('captureExamTitle');
+  var captureExamSubtitle = document.getElementById('captureExamSubtitle');
+
+  var abandonAlarm = document.getElementById('abandonAlarm');
+  var alarmCodeInput = document.getElementById('alarmCodeInput');
+  var alarmSilenceBtn = document.getElementById('alarmSilenceBtn');
+  var alarmError = document.getElementById('alarmError');
+
+  var adminToggle = document.getElementById('adminToggle');
+  var adminPanel = document.getElementById('adminPanel');
+  var adminCodeInput = document.getElementById('adminCodeInput');
+  var adminUnlockBtn = document.getElementById('adminUnlockBtn');
+  var adminLockedContent = document.getElementById('adminLockedContent');
+  var adminUnlockedContent = document.getElementById('adminUnlockedContent');
+  var studentListTextarea = document.getElementById('studentListTextarea');
+  var saveStudentListBtn = document.getElementById('saveStudentListBtn');
+  var closeAdminBtn = document.getElementById('closeAdminBtn');
+  var studentCount = document.getElementById('studentCount');
+  var questionListContainer = document.getElementById('questionListContainer');
+  var addQuestionBtn = document.getElementById('addQuestionBtn');
+  var saveQuestionsBtn = document.getElementById('saveQuestionsBtn');
+  var resetQuestionsBtn = document.getElementById('resetQuestionsBtn');
+  var totalWeightDisplay = document.getElementById('totalWeightDisplay');
+
+  var examTitleInput = document.getElementById('examTitleInput');
+  var examSubtitleInput = document.getElementById('examSubtitleInput');
+  var updateTitleBtn = document.getElementById('updateTitleBtn');
+  var titleMessage = document.getElementById('titleMessage');
+
+  var newCodeInput = document.getElementById('newCodeInput');
+  var confirmCodeInput = document.getElementById('confirmCodeInput');
+  var changeCodeBtn = document.getElementById('changeCodeBtn');
+  var codeChangeMessage = document.getElementById('codeChangeMessage');
+  var currentCodeDisplay = document.getElementById('currentCodeDisplay');
+
+  var downloadExamBtn = document.getElementById('downloadExamBtn');
+  var exportJsonBtn = document.getElementById('exportJsonBtn');
+  var importJsonBtn = document.getElementById('importJsonBtn');
+  var importJsonInput = document.getElementById('importJsonInput');
+  var jsonIncludeCode = document.getElementById('jsonIncludeCode');
+  var jsonMessage = document.getElementById('jsonMessage');
+
+  var modalReinicio = document.getElementById('modalReinicio');
+  var reinicioCodeInput = document.getElementById('reinicioCodeInput');
+  var reinicioConfirmBtn = document.getElementById('reinicioConfirmBtn');
+  var reinicioError = document.getElementById('reinicioError');
+  var reinicioCancelBtn = document.getElementById('reinicioCancelBtn');
+
+  var solicitarAyudaBtn = document.getElementById('solicitarAyudaBtn');
+  var ayudaCountDisplay = document.getElementById('ayudaCountDisplay');
+  var modalAyuda = document.getElementById('modalAyuda');
+  var ayudaCodeInput = document.getElementById('ayudaCodeInput');
+  var ayudaConfirmBtn = document.getElementById('ayudaConfirmBtn');
+  var ayudaError = document.getElementById('ayudaError');
+  var ayudaCancelBtn = document.getElementById('ayudaCancelBtn');
+
+  var modalIntento = document.getElementById('modalIntento');
+  var intentoCodeInput = document.getElementById('intentoCodeInput');
+  var intentoConfirmBtn = document.getElementById('intentoConfirmBtn');
+  var intentoError = document.getElementById('intentoError');
+
+  var studentAttemptsList = document.getElementById('studentAttemptsList');
+  var resetAllAttemptsBtn = document.getElementById('resetAllAttemptsBtn');
+  var toggleViewBtn = document.getElementById('toggleViewBtn');
+
+  var playerName = '';
+  var questions = [];
+  var currentIndex = 0;
+  var score = 0;
+  var timerSeconds = 60;
+  var timerInterval = null;
+  var isAnswered = false;
+  var gameFinished = false;
+  var userAnswers = [];
+  var currentAttempt = 1;
+  var isInExam = false;
+  var alarmActive = false;
+  var alarmInterval = null;
+  var editingQuestions = [];
+  var totalQuestionsWeight = 100;
+  var ayudasDisponibles = 2;
+  var ayudasUsadas = 0;
+  var ayudaUsadaEnPregunta = false;
+  var pendingStart = false;
+  var pendingName = '';
+  var pendingReinicio = false;
+  var pendingReinicioName = '';
+  var forcedDesktopView = false;
+
+  var ADMIN_CODE = 'GTU2024';
+  var STUDENT_LIST_KEY = 'gtu_student_list';
+  var ATTEMPTS_KEY = 'gtu_attempts';
+  var QUESTIONS_KEY = 'gtu_questions';
+  var ADMIN_CODE_KEY = 'gtu_admin_code';
+  var TITLE_KEY = 'gtu_exam_title';
+  var SUBTITLE_KEY = 'gtu_exam_subtitle';
+  var EXAM_STATE_KEY = 'gtu_exam_state';
+  var EXAM_MINUTES_KEY = 'gtu_exam_minutes';
+  var DRAFT_KEY = 'gtu_questions_draft';
+  function lsSet(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
+  function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+  var THEME_KEY = 'gtu_theme';
+  var THEME_DEFAULT = {bg1:'#0a1a3a', bg2:'#1a3a7a', bg3:'#cc6600', accent:'#ff7b00', light:'#ffaa55'};
+  var THEME_PRESETS = {
+    'Original': THEME_DEFAULT,
+    'Verde': {bg1:'#062a1a', bg2:'#0f5a3a', bg3:'#2e8b57', accent:'#2ecc71', light:'#9bffb0'},
+    'Morado': {bg1:'#1a0a3a', bg2:'#3a1a7a', bg3:'#8a3acc', accent:'#b061ff', light:'#d9b8ff'},
+    'Rojo': {bg1:'#3a0a0a', bg2:'#7a1a1a', bg3:'#cc3300', accent:'#ff4d4d', light:'#ffb3a0'},
+    'Rosa': {bg1:'#3a0a2a', bg2:'#7a1a5a', bg3:'#cc4488', accent:'#ff5fa8', light:'#ffc2de'},
+    'Azul': {bg1:'#04122e', bg2:'#0b3a8a', bg3:'#1f78d1', accent:'#2da8ff', light:'#a8dcff'}
+  };
+  var currentTheme = {bg1:THEME_DEFAULT.bg1, bg2:THEME_DEFAULT.bg2, bg3:THEME_DEFAULT.bg3, accent:THEME_DEFAULT.accent, light:THEME_DEFAULT.light, accentRgb:'255,123,0'};
+  function validHex(h){ return typeof h === 'string' && /^#[0-9a-fA-F]{6}$/.test(h); }
+  function hexToRgbArr(h){ return [parseInt(h.substr(1,2),16), parseInt(h.substr(3,2),16), parseInt(h.substr(5,2),16)]; }
+  function rgbArrToHex(a){ return '#' + a.map(function(v){ v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
+  function shadeHex(h, f){ return rgbArrToHex(hexToRgbArr(h).map(function(v){ return v * f; })); }
+  function lightenHex(h, f){ return rgbArrToHex(hexToRgbArr(h).map(function(v){ return v + (255 - v) * f; })); }
+  function applyTheme(t){
+    var th = {};
+    ['bg1','bg2','bg3','accent','light'].forEach(function(k){ th[k] = validHex(t && t[k]) ? t[k].toLowerCase() : THEME_DEFAULT[k]; });
+    th.accentRgb = hexToRgbArr(th.accent).join(',');
+    currentTheme = th;
+    var st = document.documentElement.style;
+    st.setProperty('--c-bg1', th.bg1); st.setProperty('--c-bg2', th.bg2); st.setProperty('--c-bg3', th.bg3);
+    st.setProperty('--c-accent', th.accent); st.setProperty('--c-accent-rgb', th.accentRgb);
+    st.setProperty('--c-light', th.light); st.setProperty('--c-dark', shadeHex(th.accent, 0.72)); st.setProperty('--c-hover', lightenHex(th.accent, 0.1));
+    var map = {colBg1:'bg1', colBg2:'bg2', colBg3:'bg3', colAccent:'accent', colLight:'light'};
+    Object.keys(map).forEach(function(id){ var el = document.getElementById(id); if(el) el.value = th[map[id]]; });
+  }
+  function saveTheme(){
+    touchStamp();
+    var th = {bg1:currentTheme.bg1, bg2:currentTheme.bg2, bg3:currentTheme.bg3, accent:currentTheme.accent, light:currentTheme.light};
+    lsSet(THEME_KEY, JSON.stringify(th));
+    EMBEDDED_DATA.theme = th;
+  }
+  function loadTheme(){
+    var t = null;
+    try{ t = JSON.parse(localStorage.getItem(THEME_KEY) || 'null'); }catch(e){}
+    if(!t && EMBEDDED_DATA.theme) t = EMBEDDED_DATA.theme;
+    applyTheme(t);
+  }
+
+  var examMinutes = 30;
+  var examEndTime = 0;
+  var timerValueQ = document.getElementById('timerValueQ');
+  var timerBadgeQ = document.getElementById('timerBadgeQ');
+  var examMinutesInput = document.getElementById('examMinutesInput');
+  var saveExamTimeBtn = document.getElementById('saveExamTimeBtn');
+  var examTimeMessage = document.getElementById('examTimeMessage');
+
+  function actualizarDetectorDispositivo() {
+    var isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768;
+    var deviceIcon = document.getElementById('deviceIcon');
+    var deviceText = document.getElementById('deviceText');
+    var triviaCard = document.getElementById('app');
+
+    if (forcedDesktopView) {
+      if (deviceIcon) deviceIcon.className = 'fas fa-desktop';
+      if (deviceText) deviceText.textContent = 'Vista de Computadora (Forzada)';
+      if (triviaCard) triviaCard.style.maxWidth = '1000px';
+    } else if (isMobileDevice) {
+      if (deviceIcon) deviceIcon.className = 'fas fa-mobile-alt';
+      if (deviceText) deviceText.textContent = 'Versión Móvil Detectada';
+      if (triviaCard) triviaCard.style.maxWidth = '750px';
+    } else {
+      if (deviceIcon) deviceIcon.className = 'fas fa-desktop';
+      if (deviceText) deviceText.textContent = 'Versión de Computadora Detectada';
+      if (triviaCard) triviaCard.style.maxWidth = '750px';
+    }
+  }
+
+  if (toggleViewBtn) {
+    toggleViewBtn.addEventListener('click', function() {
+      forcedDesktopView = !forcedDesktopView;
+      actualizarDetectorDispositivo();
+    });
+  }
+
+  window.addEventListener('resize', function() {
+    if (!forcedDesktopView) actualizarDetectorDispositivo();
+  });
+
+  function renderStudentAttemptsList() {
+    var list = getStudentList();
+    var attempts = getAttempts();
+    var container = studentAttemptsList;
+    var summary = document.getElementById('attemptsSummary');
+
+    var names = list.slice();
+    Object.keys(attempts).forEach(function(n) {
+      if (names.indexOf(n) === -1 && attempts[n] > 0) names.push(n);
+    });
+
+    if (names.length === 0) {
+      container.innerHTML = '<div class="no-students-msg">No hay alumnos en la lista.</div>';
+      if (summary) summary.innerHTML = '';
+      return;
+    }
+
+    var total = 0, done = 0;
+    var html = '';
+    names.forEach(function(student) {
+      var count = attempts[student] || 0;
+      total += count;
+      if (count > 0) done++;
+      var cls = count === 0 ? 'zero' : (count === 1 ? '' : (count === 2 ? 'multi' : 'many'));
+      var label = count === 0 ? 'Sin intentos' : (count === 1 ? '1 intento' : count + ' intentos');
+      html += '<div class="student-attempt-item">';
+      html += '<span class="student-name">' + student + '</span>';
+      html += '<div style="display:flex; align-items:center; gap:12px;">';
+      html += '<span class="attempt-info"><span class="attempt-badge ' + cls + '"><i class="fas fa-redo"></i> ' + label + '</span></span>';
+      html += '<button class="btn-reset-attempt" data-student="' + student + '"><i class="fas fa-undo"></i> Reiniciar</button>';
+      html += '</div>';
+      html += '</div>';
+    });
+
+    container.innerHTML = html;
+
+    if (summary) {
+      summary.innerHTML =
+        '<div class="sum-box"><b>' + names.length + '</b>Alumnos</div>' +
+        '<div class="sum-box"><b>' + done + '</b>Ya presentaron</div>' +
+        '<div class="sum-box"><b>' + (names.length - done) + '</b>Pendientes</div>' +
+        '<div class="sum-box"><b>' + total + '</b>Intentos totales</div>';
+    }
+
+    container.querySelectorAll('.btn-reset-attempt').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        resetStudentAttempts(this.dataset.student);
+      });
+    });
+  }
+
+  function resetStudentAttempts(studentName) {
+    if (!studentName) return;
+    if (!confirm('¿Reiniciar los intentos de "' + studentName + '" a 0?')) return;
+
+    var attempts = getAttempts();
+    attempts[studentName] = 0;
+    localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(attempts));
+    renderStudentAttemptsList();
+    mostrarNotificacion('Intentos de "' + studentName + '" reiniciados correctamente.');
+  }
+
+  function resetAllStudentAttempts() {
+    if (!confirm('¿Reiniciar TODOS los intentos de TODOS los alumnos a 0? Esta acción no se puede deshacer.')) return;
+    if (!confirm('¿Estás completamente seguro?')) return;
+
+    var list = getStudentList();
+    var attempts = {};
+    list.forEach(function(student) {
+      attempts[student] = 0;
+    });
+    localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(attempts));
+    renderStudentAttemptsList();
+    mostrarNotificacion('Todos los intentos han sido reiniciados correctamente.');
+  }
+
+  function mostrarNotificacion(mensaje) {
+    var notif = document.createElement('div');
+    notif.style.cssText = 'background:rgba(46,155,94,0.2); border:1px solid #2e9b5e; color:#9bffb0; padding:10px 16px; border-radius:12px; margin:10px 0; text-align:center; animation:fadeSlide .3s ease;';
+    notif.innerHTML = '<i class="fas fa-check-circle"></i> ' + mensaje;
+    var container = document.querySelector('.admin-content');
+    container.insertBefore(notif, container.firstChild);
+    setTimeout(function() {
+      if (notif.parentNode) notif.remove();
+    }, 4000);
+  }
+
+  function loadEmbeddedData(){
+    var loaded = false;
+    if(EMBEDDED_DATA.questions && Array.isArray(EMBEDDED_DATA.questions) && EMBEDDED_DATA.questions.length > 0) loaded = true;
+    if(EMBEDDED_DATA.studentList && Array.isArray(EMBEDDED_DATA.studentList) && EMBEDDED_DATA.studentList.length > 0) loaded = true;
+    return loaded;
+  }
+
+  function loadTitle(){
+    if(EMBEDDED_DATA.title){
+      examTitle.innerHTML = '<i class="fas fa-graduation-cap"></i> ' + EMBEDDED_DATA.title;
+      captureExamTitle.innerHTML = '<i class="fas fa-graduation-cap"></i> EXAMEN DEL ALUMNO: ' + EMBEDDED_DATA.title;
+      examTitleInput.value = EMBEDDED_DATA.title;
+    }
+    if(EMBEDDED_DATA.subtitle){
+      examSubtitle.innerHTML = '<i class="fas fa-bullhorn"></i> ' + EMBEDDED_DATA.subtitle;
+      captureExamSubtitle.textContent = EMBEDDED_DATA.subtitle;
+      examSubtitleInput.value = EMBEDDED_DATA.subtitle;
+    }
+    try{
+      var title = localStorage.getItem(TITLE_KEY);
+      var subtitle = localStorage.getItem(SUBTITLE_KEY);
+      if(title){
+        examTitle.innerHTML = '<i class="fas fa-graduation-cap"></i> ' + title;
+        captureExamTitle.innerHTML = '<i class="fas fa-graduation-cap"></i> EXAMEN DEL ALUMNO: ' + title;
+        examTitleInput.value = title;
+      }
+      if(subtitle){
+        examSubtitle.innerHTML = '<i class="fas fa-bullhorn"></i> ' + subtitle;
+        captureExamSubtitle.textContent = subtitle;
+        examSubtitleInput.value = subtitle;
+      }
+    }catch(e){}
+  }
+
+  function saveTitle(title, subtitle){
+    touchStamp();
+    if(title){
+      localStorage.setItem(TITLE_KEY, title);
+      examTitle.innerHTML = '<i class="fas fa-graduation-cap"></i> ' + title;
+      captureExamTitle.innerHTML = '<i class="fas fa-graduation-cap"></i> EXAMEN DEL ALUMNO: ' + title;
+      EMBEDDED_DATA.title = title;
+    }
+    if(subtitle){
+      localStorage.setItem(SUBTITLE_KEY, subtitle);
+      examSubtitle.innerHTML = '<i class="fas fa-bullhorn"></i> ' + subtitle;
+      captureExamSubtitle.textContent = subtitle;
+      EMBEDDED_DATA.subtitle = subtitle;
+    }
+  }
+
+  function updateTitle(){
+    var title = examTitleInput.value.trim();
+    var subtitle = examSubtitleInput.value.trim();
+    titleMessage.className = 'title-message';
+    titleMessage.textContent = '';
+    if(!title){
+      titleMessage.className = 'title-message error';
+      titleMessage.textContent = 'El titulo no puede estar vacio.';
+      return;
+    }
+    saveTitle(title, subtitle);
+    titleMessage.className = 'title-message success';
+    titleMessage.textContent = 'Titulo y subtitulo actualizados correctamente.';
+    document.title = title + ' PLANTILLA PARA EXAMEN';
+  }
+
+  function loadAdminCode(){
+    try{
+      if(EMBEDDED_DATA.adminCode){
+        ADMIN_CODE = EMBEDDED_DATA.adminCode;
+        currentCodeDisplay.textContent = ADMIN_CODE;
+      }
+      var stored = localStorage.getItem(ADMIN_CODE_KEY);
+      if(stored){
+        ADMIN_CODE = stored;
+        currentCodeDisplay.textContent = ADMIN_CODE;
+        EMBEDDED_DATA.adminCode = stored;
+      }
+    }catch(e){}
+  }
+
+  function saveAdminCode(code){
+    touchStamp();
+    localStorage.setItem(ADMIN_CODE_KEY, code);
+    ADMIN_CODE = code;
+    currentCodeDisplay.textContent = code;
+    EMBEDDED_DATA.adminCode = code;
+  }
+
+  function getStoredQuestions(){
+    if(EMBEDDED_DATA.questions && Array.isArray(EMBEDDED_DATA.questions) && EMBEDDED_DATA.questions.length > 0){
+      return EMBEDDED_DATA.questions;
+    }
+    try{
+      var data = localStorage.getItem(QUESTIONS_KEY);
+      if(data){
+        var parsed = JSON.parse(data);
+        if(Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    }catch(e){}
+    return null;
+  }
+
+  function loadQuestions(){
+    var stored = getStoredQuestions();
+    if(stored){
+      questions = stored;
+    }else{
+      questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      localStorage.setItem(QUESTIONS_KEY, JSON.stringify(questions));
+    }
+    editingQuestions = JSON.parse(JSON.stringify(questions));
+    EMBEDDED_DATA.questions = JSON.parse(JSON.stringify(questions));
+    calculateTotalWeight();
+  }
+
+  function saveQuestionsToStorage(qs){
+    touchStamp();
+    lsSet(QUESTIONS_KEY, JSON.stringify(qs));
+    lsDel(DRAFT_KEY);
+    questions = JSON.parse(JSON.stringify(qs));
+    EMBEDDED_DATA.questions = JSON.parse(JSON.stringify(qs));
+    calculateTotalWeight();
+  }
+
+  function resetQuestionsToDefault(){
+    if(confirm('Restablecer todas las preguntas a los valores predeterminados? Se perderan los cambios personalizados.')){
+      lsDel(DRAFT_KEY);
+      localStorage.setItem(QUESTIONS_KEY, JSON.stringify(DEFAULT_QUESTIONS));
+      EMBEDDED_DATA.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      loadQuestions();
+      editingQuestions = JSON.parse(JSON.stringify(questions));
+      EMBEDDED_DATA.questions = JSON.parse(JSON.stringify(questions));
+      renderQuestionEditor();
+      alert('Preguntas restablecidas a los valores predeterminados.');
+    }
+  }
+
+  function getStudentList(){
+    try{
+      if(EMBEDDED_DATA.studentList && Array.isArray(EMBEDDED_DATA.studentList) && EMBEDDED_DATA.studentList.length > 0){
+        return EMBEDDED_DATA.studentList;
+      }
+      var data = localStorage.getItem(STUDENT_LIST_KEY);
+      if(data){
+        var parsed = JSON.parse(data);
+        if(Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+      return ['JUAN PEREZ','MARIA GARCIA','CARLOS LOPEZ','ANA MARTINEZ'];
+    }catch(e){
+      return ['JUAN PEREZ','MARIA GARCIA','CARLOS LOPEZ','ANA MARTINEZ'];
+    }
+  }
+
+  function saveStudentList(list){
+    touchStamp();
+    lsSet(STUDENT_LIST_KEY, JSON.stringify(list));
+    EMBEDDED_DATA.studentList = JSON.parse(JSON.stringify(list));
+  }
+
+  function getAttempts(){
+    try{
+      var data = localStorage.getItem(ATTEMPTS_KEY);
+      return data ? JSON.parse(data) : {};
+    }catch(e){
+      return {};
+    }
+  }
+
+  function saveAttempt(name){
+    var attempts = getAttempts();
+    if(!attempts[name]) attempts[name] = 1;
+    else attempts[name]++;
+    localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(attempts));
+    return attempts[name];
+  }
+
+  function getAttemptCount(name){
+    var attempts = getAttempts();
+    return attempts[name] || 0;
+  }
+
+  function isStudentAuthorized(name){
+    var list = getStudentList();
+    var nameUpper = name.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return list.indexOf(nameUpper) !== -1;
+  }
+
+  function calculateTotalWeight(){
+    totalQuestionsWeight = 0;
+    editingQuestions.forEach(function(q){
+      totalQuestionsWeight += (q.weight && q.weight > 0) ? q.weight : 10;
+    });
+    updateTotalWeightDisplay();
+  }
+
+  function updateTotalWeightDisplay(){
+    if(totalWeightDisplay){
+      var total = calculateTotalWeightFromEditor();
+      totalWeightDisplay.textContent = total + '%';
+      totalWeightDisplay.className = 'total-weight ' + (total === 100 ? 'valid' : 'invalid');
+    }
+  }
+
+  function calculateTotalWeightFromEditor(){
+    var total = 0;
+    var items = questionListContainer.querySelectorAll('.qe-item');
+    items.forEach(function(item){
+      var weightInput = item.querySelector('.qe-weight-input');
+      if(weightInput){
+        var val = parseFloat(weightInput.value);
+        if(!isNaN(val) && val > 0) total += val;
+      }
+    });
+    return Math.round(total*10)/10;
+  }
+
+  function blockRefresh(){
+    document.addEventListener('keydown', function(e){
+      if(alarmActive){
+        if(e.key === 'F5' || (e.ctrlKey && (e.key === 'r' || e.key === 'R')) || (e.ctrlKey && e.shiftKey && (e.key === 'r' || e.key === 'R')) || (e.key === 'F5' && e.ctrlKey) || (e.key === 'F5' && e.shiftKey)){
+          e.preventDefault();
+          e.stopPropagation();
+          return false;
+        }
+        if(e.ctrlKey && (e.key === 'w' || e.key === 'W' || e.key === 'n' || e.key === 'N' || e.key === 't' || e.key === 'T')){
+          e.preventDefault();
+          e.stopPropagation();
+          return false;
+        }
+      }
+    });
+    document.addEventListener('contextmenu', function(e){
+      if(alarmActive){
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
+    });
+    window.addEventListener('beforeunload', function(e){
+      if(alarmActive){
+        e.preventDefault();
+        e.returnValue = 'La alarma esta activa. Debes ingresar el codigo del profesor para salir.';
+        return e.returnValue;
+      }
+    });
+  }
+
+  function saveExamState(){
+    if(isInExam && !gameFinished){
+      var state = {
+        playerName: playerName,
+        currentIndex: currentIndex,
+        score: score,
+        userAnswers: userAnswers,
+        questions: questions,
+        isInExam: true,
+        gameFinished: false,
+        ayudasDisponibles: ayudasDisponibles,
+        ayudasUsadas: ayudasUsadas,
+        examEndTime: examEndTime,
+        timestamp: Date.now()
+      };
+      try{
+        sessionStorage.setItem(EXAM_STATE_KEY, JSON.stringify(state));
+      }catch(e){}
+    }
+  }
+
+  function restoreExamState(){
+    try{
+      var data = sessionStorage.getItem(EXAM_STATE_KEY);
+      if(!data) return false;
+      var state = JSON.parse(data);
+      if(Date.now() - state.timestamp > 300000){
+        sessionStorage.removeItem(EXAM_STATE_KEY);
+        return false;
+      }
+      if(state.isInExam && !state.gameFinished){
+        playerName = state.playerName;
+        currentIndex = state.currentIndex;
+        score = state.score;
+        userAnswers = state.userAnswers || [];
+        questions = state.questions || [];
+        isInExam = true;
+        gameFinished = false;
+        ayudasDisponibles = state.ayudasDisponibles !== undefined ? state.ayudasDisponibles : 2;
+        ayudasUsadas = state.ayudasUsadas !== undefined ? state.ayudasUsadas : 0;
+        displayNameQ.innerHTML = '<i class="fas fa-user"></i> ' + playerName;
+        displayNameO.innerHTML = '<i class="fas fa-user"></i> ' + playerName;
+        scoreDisplayQ.innerHTML = '<i class="fas fa-star"></i> ' + score;
+        scoreDisplayO.innerHTML = '<i class="fas fa-star"></i> ' + score;
+        actualizarContadorAyudas();
+        triggerAlarm();
+        startExamTimer(state.examEndTime || 0);
+        return true;
+      }
+    }catch(e){}
+    return false;
+  }
+
+  var audioContext = null;
+
+  function initAudioContext(){
+    if(!audioContext) {
+      try {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      } catch(e) {}
+    }
+    if (audioContext && audioContext.state === 'suspended') {
+      audioContext.resume().catch(function(){});
+    }
+    return audioContext;
+  }
+
+  function playAlarmSound(){
+    try{
+      var ctx = initAudioContext();
+      if(!ctx) return;
+      var frequencies = [880,660,440,660,880,660,440,660];
+      var duration = 0.15;
+      var gap = 0.05;
+      frequencies.forEach(function(freq, i){
+        setTimeout(function(){
+          if(!ctx) return;
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          gain.gain.setValueAtTime(0.3, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime);
+          osc.stop(ctx.currentTime + duration);
+        }, i * (duration + gap) * 1000);
+      });
+      setTimeout(function(){
+        if(!ctx) return;
+        var osc2 = ctx.createOscillator();
+        var gain2 = ctx.createGain();
+        osc2.type = 'sawtooth';
+        osc2.frequency.setValueAtTime(120, ctx.currentTime);
+        osc2.frequency.exponentialRampToValueAtTime(80, ctx.currentTime + 0.5);
+        gain2.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(ctx.currentTime);
+        osc2.stop(ctx.currentTime + 0.5);
+      }, 50);
+    }catch(e){}
+  }
+
+  function startAlarmLoop(){
+    if(alarmInterval) return;
+    playAlarmSound();
+    alarmInterval = setInterval(function(){
+      if(alarmActive){
+        playAlarmSound();
+        blockRefresh();
+      }else stopAlarmLoop();
+    }, 1200);
+  }
+
+  function stopAlarmLoop(){
+    if(alarmInterval){ clearInterval(alarmInterval); alarmInterval = null; }
+  }
+
+  function triggerAlarm(){
+    if(alarmActive) return;
+    alarmActive = true;
+    abandonAlarm.classList.add('active');
+    alarmError.classList.remove('show');
+    alarmCodeInput.value = '';
+    alarmCodeInput.focus();
+    blockRefresh();
+    startAlarmLoop();
+  }
+
+  function silenceAlarm(){
+    var code = alarmCodeInput.value.trim();
+    if(code === ADMIN_CODE){
+      alarmActive = false;
+      stopAlarmLoop();
+      abandonAlarm.classList.remove('active');
+      alarmError.classList.remove('show');
+    }else{
+      alarmError.classList.add('show');
+      alarmCodeInput.value = '';
+      alarmCodeInput.focus();
+      playShakeSound();
+    }
+  }
+
+  function resetExamState(){
+    stopTimer();
+    isInExam = false;
+    gameFinished = true;
+    currentIndex = 0;
+    score = 0;
+    userAnswers = [];
+    isAnswered = false;
+    ayudasDisponibles = 2;
+    ayudasUsadas = 0;
+    sessionStorage.removeItem(EXAM_STATE_KEY);
+    actualizarContadorAyudas();
+  }
+
+  function playShakeSound(){
+    try{
+      var ctx = initAudioContext();
+      if(!ctx) return;
+      var osc1 = ctx.createOscillator();
+      var gain1 = ctx.createGain();
+      osc1.type = 'sawtooth';
+      osc1.frequency.setValueAtTime(150, ctx.currentTime);
+      osc1.frequency.exponentialRampToValueAtTime(80, ctx.currentTime + 0.3);
+      gain1.gain.setValueAtTime(0.2, ctx.currentTime);
+      gain1.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+      osc1.connect(gain1);
+      gain1.connect(ctx.destination);
+      osc1.start(ctx.currentTime);
+      osc1.stop(ctx.currentTime + 0.3);
+      setTimeout(function(){
+        if(!ctx) return;
+        var osc2 = ctx.createOscillator();
+        var gain2 = ctx.createGain();
+        osc2.type = 'square';
+        osc2.frequency.setValueAtTime(800, ctx.currentTime);
+        osc2.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 0.2);
+        gain2.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain2.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(ctx.currentTime);
+        osc2.stop(ctx.currentTime + 0.2);
+      }, 150);
+    }catch(e){}
+  }
+
+  function triggerShakeError(message){
+    errorMessage.textContent = message;
+    errorMessage.classList.add('show');
+    playerNameInput.classList.add('error');
+    document.querySelector('.trivia-card').classList.add('shake');
+    playShakeSound();
+    setTimeout(function(){
+      document.querySelector('.trivia-card').classList.remove('shake');
+    }, 800);
+  }
+
+  function actualizarContadorAyudas(){
+    ayudaCountDisplay.textContent = ayudasDisponibles;
+    if(ayudasDisponibles === 0){
+      ayudaCountDisplay.classList.add('usada');
+      solicitarAyudaBtn.disabled = true;
+    }else{
+      ayudaCountDisplay.classList.remove('usada');
+      solicitarAyudaBtn.disabled = false;
+    }
+    var ayudaInfo = document.querySelector('.ayuda-info .ayuda-count');
+    if(ayudaInfo){
+      ayudaInfo.textContent = ayudasDisponibles;
+      if(ayudasDisponibles === 0) ayudaInfo.classList.add('usada');
+      else ayudaInfo.classList.remove('usada');
+    }
+  }
+
+  function solicitarAyuda(){
+    initAudioContext();
+    if(ayudasDisponibles <= 0){ mostrarAyudaError('No tienes mas ayudas disponibles.'); return; }
+    if(ayudaUsadaEnPregunta){ mostrarAyudaError('Ya usaste una ayuda en esta pregunta.'); return; }
+    if(isAnswered || gameFinished){ mostrarAyudaError('No puedes pedir ayuda en este momento.'); return; }
+    modalAyuda.classList.add('active');
+    ayudaCodeInput.value = '';
+    ayudaError.classList.remove('show');
+    ayudaCodeInput.focus();
+  }
+
+  function mostrarAyudaError(msg){
+    ayudaError.textContent = msg;
+    ayudaError.classList.add('show');
+    setTimeout(function(){ ayudaError.classList.remove('show'); }, 3000);
+  }
+
+  function cerrarModalAyuda(){
+    modalAyuda.classList.remove('active');
+    ayudaError.classList.remove('show');
+    ayudaCodeInput.value = '';
+  }
+
+  function activarAyuda(){
+    var code = ayudaCodeInput.value.trim();
+    if(code !== ADMIN_CODE){
+      ayudaError.textContent = 'Codigo incorrecto. Intenta de nuevo.';
+      ayudaError.classList.add('show');
+      ayudaCodeInput.value = '';
+      ayudaCodeInput.focus();
+      playShakeSound();
+      return;
+    }
+    if(ayudasDisponibles <= 0){ mostrarAyudaError('No tienes mas ayudas disponibles.'); cerrarModalAyuda(); return; }
+    if(ayudaUsadaEnPregunta){ mostrarAyudaError('Ya usaste una ayuda en esta pregunta.'); cerrarModalAyuda(); return; }
+    if(isAnswered || gameFinished){ mostrarAyudaError('No puedes pedir ayuda en este momento.'); cerrarModalAyuda(); return; }
+
+    var q = questions[currentIndex];
+    var correctIndex = q.correct;
+    var incorrectIndices = [];
+    for(var i=0; i<4; i++){ if(i !== correctIndex) incorrectIndices.push(i); }
+    for(var i=incorrectIndices.length-1; i>0; i--){
+      var j = Math.floor(Math.random() * (i+1));
+      var temp = incorrectIndices[i];
+      incorrectIndices[i] = incorrectIndices[j];
+      incorrectIndices[j] = temp;
+    }
+    var toEliminate = incorrectIndices.slice(0,2);
+    optionsBtns.forEach(function(btn, idx){
+      if(toEliminate.indexOf(idx) !== -1){
+        btn.classList.add('eliminated');
+        btn.disabled = true;
+      }
+    });
+
+    ayudasDisponibles--;
+    ayudasUsadas++;
+    ayudaUsadaEnPregunta = true;
+    actualizarContadorAyudas();
+    cerrarModalAyuda();
+
+    var msg = document.createElement('div');
+    msg.style.cssText = 'background:rgba(108,91,123,0.3); color:#e8d8f0; padding:8px 16px; border-radius:20px; font-size:.9rem; margin-top:8px; text-align:center; border:1px solid #6c5b7b;';
+    msg.innerHTML = 'Ayuda activada: se eliminaron 2 opciones incorrectas. Te quedan ' + ayudasDisponibles + ' ayuda(s).';
+    var container = document.getElementById('optionsContainer').parentNode;
+    var existing = container.querySelector('.ayuda-mensaje');
+    if(existing) existing.remove();
+    msg.className = 'ayuda-mensaje';
+    container.appendChild(msg);
+    setTimeout(function(){ if(msg.parentNode) msg.remove(); }, 4000);
+    saveExamState();
+  }
+
+  function verificarYAutorizarIntento(name){
+    var intentos = getAttemptCount(name);
+    if(intentos === 0) return true;
+    pendingName = name;
+    pendingStart = true;
+    modalIntento.classList.add('active');
+    intentoCodeInput.value = '';
+    intentoError.classList.remove('show');
+    intentoCodeInput.focus();
+    return false;
+  }
+
+  function autorizarIntento(){
+    var code = intentoCodeInput.value.trim();
+    if(code === ADMIN_CODE){
+      modalIntento.classList.remove('active');
+      intentoError.classList.remove('show');
+      if(pendingStart && pendingName){
+        var name = pendingName;
+        pendingName = '';
+        pendingStart = false;
+        iniciarExamen(name);
+      }
+    }else{
+      intentoError.textContent = 'Codigo incorrecto. Intenta de nuevo.';
+      intentoError.classList.add('show');
+      intentoCodeInput.value = '';
+      intentoCodeInput.focus();
+      playShakeSound();
+    }
+  }
+
+  function mostrarModalReinicio(name){
+    pendingReinicioName = name;
+    pendingReinicio = true;
+    modalReinicio.classList.add('active');
+    reinicioCodeInput.value = '';
+    reinicioError.classList.remove('show');
+    reinicioCodeInput.focus();
+  }
+
+  function autorizarReinicio(){
+    var code = reinicioCodeInput.value.trim();
+    if(code === ADMIN_CODE){
+      modalReinicio.classList.remove('active');
+      reinicioError.classList.remove('show');
+      if(pendingReinicio && pendingReinicioName){
+        var name = pendingReinicioName;
+        pendingReinicio = false;
+        pendingReinicioName = '';
+        resetExamState();
+        iniciarExamen(name);
+      }
+    }else{
+      reinicioError.textContent = 'Codigo incorrecto. Intenta de nuevo.';
+      reinicioError.classList.add('show');
+      reinicioCodeInput.value = '';
+      reinicioCodeInput.focus();
+      playShakeSound();
+    }
+  }
+
+  function cerrarModalReinicio(){
+    modalReinicio.classList.remove('active');
+    reinicioError.classList.remove('show');
+    reinicioCodeInput.value = '';
+    pendingReinicio = false;
+    pendingReinicioName = '';
+  }
+
+  function shuffleArray(arr){
+    for(var i=arr.length-1; i>0; i--){
+      var j = Math.floor(Math.random() * (i+1));
+      var temp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = temp;
+    }
+    return arr;
+  }
+
+  function showScreen(screenId){
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+    document.getElementById(screenId).classList.add('active');
+  }
+
+  function stopTimer(){
+    if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+  }
+
+  function parseMinutes(v){
+    var n = parseInt(v, 10);
+    if(isNaN(n) || n < 0) n = 0;
+    if(n > 600) n = 600;
+    return n;
+  }
+
+  function loadExamMinutes(){
+    var v = null;
+    try{ v = localStorage.getItem(EXAM_MINUTES_KEY); }catch(e){}
+    if(v === null && EMBEDDED_DATA && EMBEDDED_DATA.examMinutes !== undefined) v = EMBEDDED_DATA.examMinutes;
+    examMinutes = (v === null || v === undefined || v === '') ? 30 : parseMinutes(v);
+    if(examMinutesInput) examMinutesInput.value = examMinutes;
+  }
+
+  function saveExamMinutes(n){
+    touchStamp();
+    examMinutes = parseMinutes(n);
+    localStorage.setItem(EXAM_MINUTES_KEY, String(examMinutes));
+    EMBEDDED_DATA.examMinutes = examMinutes;
+    if(examMinutesInput) examMinutesInput.value = examMinutes;
+  }
+
+  function formatClock(sec){
+    var m = Math.floor(sec / 60), r = sec % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function setTimerDisplay(text, warning, hidden){
+    [[timerValueQ, timerBadgeQ],[timerValueO, timerBadgeO]].forEach(function(pair){
+      pair[0].textContent = text;
+      pair[1].classList.toggle('warning', !!warning);
+      pair[1].classList.toggle('timer-hidden', !!hidden);
+    });
+  }
+
+  function tickExamTimer(){
+    if(gameFinished || !isInExam){ return; }
+    var rem = Math.max(0, Math.ceil((examEndTime - Date.now()) / 1000));
+    setTimerDisplay(formatClock(rem), rem <= 60, false);
+    if(rem <= 0) timeUp();
+  }
+
+  function startExamTimer(resumeEnd){
+    stopTimer();
+    if(resumeEnd && resumeEnd > 0){
+      examEndTime = resumeEnd;
+    }else if(examMinutes > 0){
+      examEndTime = Date.now() + examMinutes * 60000;
+    }else{
+      examEndTime = 0;
+      setTimerDisplay('--:--', false, true);
+      return;
+    }
+    tickExamTimer();
+    if(!gameFinished) timerInterval = setInterval(tickExamTimer, 500);
+  }
+
+  function timeUp(){
+    if(gameFinished) return;
+    stopTimer();
+    // cierra cualquier alarma o ventana abierta para que no sigan contestando
+    if(alarmActive){
+      alarmActive = false;
+      stopAlarmLoop();
+      abandonAlarm.classList.remove('active');
+    }
+    cerrarModalAyuda();
+    optionsBtns.forEach(function(b){ b.disabled = true; });
+    [].forEach.call(document.querySelectorAll('#dynAnswer button, #dynAnswer select, #dynAnswer textarea'), function(e){ e.disabled = true; });
+    showOptionsBtn.disabled = true;
+    // las preguntas sin contestar quedan como no respondidas
+    for(var i = userAnswers.length; i < questions.length; i++){
+      userAnswers.push({ fraction: 0, noAnswer: true, questionIndex: i, selected: -1, correct: questions[i].correct, weight: questions[i].weight || 10 });
+    }
+    var banner = document.createElement('div');
+    banner.className = 'timeup-banner';
+    banner.innerHTML = '<i class="fas fa-hourglass-end"></i> Se acabo el tiempo. Tus respuestas fueron enviadas.';
+    document.body.appendChild(banner);
+    setTimeout(function(){ if(banner.parentNode) banner.remove(); }, 6000);
+    finishTrivia();
+  }
+
+  function showQuestion(){
+    if(gameFinished) return;
+    isInExam = true;
+    var q = questions[currentIndex];
+    questionTextQ.textContent = q.question;
+    progressTextQ.textContent = 'Pregunta ' + (currentIndex+1) + ' de ' + questions.length;
+    scoreDisplayQ.innerHTML = '<i class="fas fa-star"></i> ' + score;
+    showOptionsBtn.disabled = false;
+    ayudaUsadaEnPregunta = false;
+    showScreen('questionScreen');
+    saveExamState();
+  }
+
+  function showOptions(){
+    if(gameFinished) return;
+    isInExam = true;
+    var q = questions[currentIndex];
+    questionTextO.textContent = q.question;
+    progressTextO.textContent = 'Pregunta ' + (currentIndex+1) + ' de ' + questions.length;
+    scoreDisplayO.innerHTML = '<i class="fas fa-star"></i> ' + score;
+    optionsBtns.forEach(function(btn, idx){
+      btn.textContent = (q.options||[])[idx] || '---';
+      btn.className = 'option-btn';
+      btn.disabled = false;
+      btn.dataset.correct = (idx === q.correct) ? 'true' : 'false';
+      btn.dataset.index = idx;
+    });
+    isAnswered = false;
+    ayudaUsadaEnPregunta = false;
+    var container = document.getElementById('optionsContainer').parentNode;
+    var existing = container.querySelector('.ayuda-mensaje');
+    if(existing) existing.remove();
+    actualizarContadorAyudas();
+    renderDyn(q);
+    showScreen('optionsScreen');
+    saveExamState();
+  }
+
+  function handleOptionClick(e){
+    var btn = e.currentTarget;
+    if(isAnswered || btn.disabled || gameFinished) return;
+    if(btn.classList.contains('eliminated')) return;
+
+    isAnswered = true;
+    var selectedIdx = parseInt(btn.dataset.index);
+    var isCorrect = btn.dataset.correct === 'true';
+    var q = questions[currentIndex];
+    var weight = q.weight || 10;
+
+    userAnswers.push({ fraction: isCorrect ? 1 : 0, questionIndex: currentIndex, selected: selectedIdx, correct: q.correct, weight: weight, ayudaUsada: ayudaUsadaEnPregunta });
+    optionsBtns.forEach(function(b){
+      b.disabled = true;
+      if(b.dataset.correct === 'true') b.classList.add('correct');
+    });
+    if(isCorrect){
+      score += weight;
+      btn.classList.add('correct');
+    }else{
+      btn.classList.add('wrong');
+    }
+    scoreDisplayQ.innerHTML = '<i class="fas fa-star"></i> ' + score;
+    scoreDisplayO.innerHTML = '<i class="fas fa-star"></i> ' + score;
+    setTimeout(function(){
+      if(gameFinished) return;
+      currentIndex++;
+      if(currentIndex < questions.length) showQuestion();
+      else finishTrivia();
+    }, 1200);
+  }
+
+  function calculateGrade(points, maxPossible){
+    if(maxPossible === 0) return 1;
+    var ratio = points / maxPossible;
+    var grade = 1 + (ratio * 9);
+    grade = Math.round(grade * 10) / 10;
+    if(grade < 1) grade = 1;
+    if(ayudasUsadas > 0 && grade > 9.0) grade = 9.0;
+    if(grade > 10) grade = 10;
+    return grade;
+  }
+
+  function finishTrivia(){
+    if(gameFinished) return;
+    gameFinished = true;
+    isInExam = false;
+    stopTimer();
+    timerBadgeO.classList.remove('warning');
+    timerBadgeQ.classList.remove('warning');
+    currentAttempt = saveAttempt(playerName);
+    var totalQuestions = questions.length;
+    var totalWeight = 0;
+    questions.forEach(function(q){ totalWeight += q.weight || 10; });
+    var correctCount = userAnswers.filter(isRight).length;
+    var finalScoreValue = score;
+    var maxPossible = totalWeight;
+    var grade = calculateGrade(finalScoreValue, maxPossible);
+
+    finalName.textContent = playerName;
+    finalCorrect.textContent = correctCount + '/' + totalQuestions;
+    finalScore.textContent = finalScoreValue;
+    gradeBadge.textContent = grade.toFixed(1);
+    maxPossibleSpan.textContent = maxPossible + ' pts';
+    finalWeightInfo.textContent = maxPossible + ' pts (ponderacion)';
+    attemptNumber.textContent = '#' + currentAttempt;
+
+    if(ayudasUsadas > 0){
+      ayudaUsedRow.style.display = 'flex';
+      finalAyudaCount.textContent = ayudasUsadas + '/2';
+    }else{
+      ayudaUsedRow.style.display = 'none';
+    }
+
+    showScreen('resultScreen');
+    sessionStorage.removeItem(EXAM_STATE_KEY);
+  }
+
+  function handleAbandon(){
+    if(isInExam && !gameFinished && !alarmActive){
+      saveExamState();
+      triggerAlarm();
+    }
+  }
+
+  function randomizeAnswers(q){
+    var t = qtype(q);
+    if(t === 'multiple' && Array.isArray(q.options)){
+      var idx = q.options.map(function(_, i){ return i; });
+      shuffleArray(idx);
+      var oldCorrect = parseInt(q.correct, 10);
+      q.options = idx.map(function(i){ return q.options[i]; });
+      if(!isNaN(oldCorrect)) q.correct = idx.indexOf(oldCorrect);
+    }else if(t === 'truefalse'){
+      q.tfOrder = shuffleArray([0, 1]);
+    }else if(t === 'matching' || t === 'paragraphs' || t === 'fill'){
+      if(Array.isArray(q.pairs)) shuffleArray(q.pairs);
+    }
+  }
+
+  function iniciarExamen(name){
+    initAudioContext();
+    if(alarmActive) return;
+    playerName = name;
+    displayNameQ.innerHTML = '<i class="fas fa-user"></i> ' + playerName;
+    displayNameO.innerHTML = '<i class="fas fa-user"></i> ' + playerName;
+    questions = shuffleArray(JSON.parse(JSON.stringify(getStoredQuestions() || editingQuestions)));
+    questions.forEach(randomizeAnswers);
+    userAnswers = [];
+    currentIndex = 0;
+    score = 0;
+    gameFinished = false;
+    isAnswered = false;
+    isInExam = true;
+    ayudasDisponibles = 2;
+    ayudasUsadas = 0;
+    ayudaUsadaEnPregunta = false;
+    actualizarContadorAyudas();
+    startExamTimer();
+    showQuestion();
+  }
+
+  function startGame(){
+    initAudioContext();
+    if(alarmActive) return;
+    var name = playerNameInput.value.trim();
+    if(!name){ triggerShakeError('Por favor, escribe tu nombre completo.'); return; }
+    var nameParts = name.split(' ');
+    if(nameParts.length < 2){ triggerShakeError('Por favor, escribe tu nombre completo (nombre y apellido).'); return; }
+    if(!isStudentAuthorized(name)){ triggerShakeError('No estas autorizado para realizar este examen. Contacta a tu profesor.'); return; }
+    errorMessage.classList.remove('show');
+    playerNameInput.classList.remove('error');
+
+    var nameUpper = name.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+    var examState = sessionStorage.getItem(EXAM_STATE_KEY);
+    if(examState){
+      try{
+        var state = JSON.parse(examState);
+        if(state.isInExam && !state.gameFinished && state.playerName === nameUpper){
+          mostrarModalReinicio(nameUpper);
+          return;
+        }
+      }catch(e){}
+    }
+
+    var intentos = getAttemptCount(nameUpper);
+    if(intentos === 0){
+      iniciarExamen(nameUpper);
+    }else{
+      pendingName = nameUpper;
+      pendingStart = true;
+      modalIntento.classList.add('active');
+      intentoCodeInput.value = '';
+      intentoError.classList.remove('show');
+      intentoCodeInput.focus();
+    }
+  }
+
+  function generateResultsImage(){
+    var captureContainer = document.getElementById('resultsCapture');
+    var captureQuestions = document.getElementById('captureQuestions');
+    captureQuestions.innerHTML = '';
+    var totalWeight = 0;
+    questions.forEach(function(q){ totalWeight += q.weight || 10; });
+    
+    var currentTitle = examTitle.textContent.replace(/<[^>]*>/g,'').trim() || 'Examen GTU';
+    captureExamTitle.innerHTML = '<i class="fas fa-graduation-cap"></i> EXAMEN DEL ALUMNO: ' + currentTitle;
+    
+    document.getElementById('capturePlayer').textContent = 'Jugador: ' + playerName + ' Puntuacion: ' + score + ' pts Aciertos: ' + userAnswers.filter(isRight).length + '/' + questions.length + ' Ponderacion: ' + totalWeight + ' pts Intento #' + currentAttempt;
+    for(var idx=0; idx<questions.length; idx++){
+      var q = questions[idx];
+      var userAnswer = null;
+      for(var u=0; u<userAnswers.length; u++){ if(userAnswers[u].questionIndex === idx){ userAnswer = userAnswers[u]; break; } }
+      var selected = userAnswer ? userAnswer.selected : -1;
+      var correct = q.correct;
+      var isCorrect = selected === correct;
+      var ayudaUsada = userAnswer ? userAnswer.ayudaUsada || false : false;
+      var div = document.createElement('div');
+      div.className = 'capture-question';
+      var answersHTML = '';
+      var multiT = qtype(q) === 'multiple';
+      (qtype(q)==='multiple' ? q.options : []).forEach(function(opt, optIdx){
+        var classNames = '';
+        if(optIdx === correct) classNames += ' correct-answer';
+        if(optIdx === selected && selected !== -1) classNames += ' user-answer';
+        if(optIdx === selected && selected !== -1 && optIdx !== correct) classNames += ' incorrect-answer';
+        if(selected === -1 && optIdx === correct) classNames += ' correct-answer';
+        var label = String.fromCharCode(97 + optIdx) + ')';
+        answersHTML += '<span class="' + classNames + '">' + label + ' ' + opt + (optIdx === correct ? ' ✔' : '') + '</span>';
+      });
+      var weight = q.weight || 10;
+      var fr = userAnswer && userAnswer.fraction !== undefined ? userAnswer.fraction : (isCorrect ? 1 : 0);
+      var noAns = !userAnswer || userAnswer.noAnswer;
+      var statusIcon = noAns ? '⏰' : (userAnswer.manual ? '📝' : (fr >= 1 ? '✅' : (fr > 0 ? '🟡' : '❌')));
+      var statusText = noAns ? 'Sin responder' : (userAnswer.manual ? 'Revision del profesor' : (fr >= 1 ? 'Correcta' : (fr > 0 ? 'Parcial ' + Math.round(fr*100) + '%' : 'Incorrecta')));
+      if(!multiT) answersHTML = dynSummary(q, userAnswer);
+      var ayudaText = ayudaUsada ? ' Ayuda usada' : '';
+      div.innerHTML = '<div class="q-text">' + q.question + ' <span style="color:var(--c-light);font-size:.8rem;">(' + statusIcon + ' ' + statusText + ' ' + weight + 'pts' + ayudaText + ')</span></div><div class="q-answers">' + answersHTML + '</div>';
+      captureQuestions.appendChild(div);
+    }
+    html2canvas(captureContainer, { scale:2, useCORS:true, backgroundColor:currentTheme.bg1, allowTaint:true, logging:false }).then(function(canvas){
+      var link = document.createElement('a');
+      link.download = 'Resultados_GTU_' + playerName + '_Intento' + currentAttempt + '.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }).catch(function(err){
+      alert('Hubo un error al generar la imagen. Por favor, intenta de nuevo.');
+    });
+  }
+
+  var QTYPES = {multiple:'Opcion multiple', truefalse:'Verdadero / Falso', open:'Pregunta abierta', matching:'Relacion de columnas', paragraphs:'Unir opciones con parrafos', fill:'Completar espacios'};
+  function qtype(q){ return q.type || 'multiple'; }
+  function isRight(a){ return a.fraction !== undefined ? a.fraction >= 1 : a.selected === a.correct; }
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+  function norm(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+  function splitList(s){ return String(s).split(',').map(function(x){ return x.trim(); }).filter(Boolean); }
+  function defaultsFor(t){
+    if(t === 'multiple') return {options:['Opcion A','Opcion B','Opcion C','Opcion D'], correct:0};
+    if(t === 'truefalse') return {correct:0};
+    if(t === 'open') return {answer:'', keywords:[]};
+    if(t === 'fill') return {pairs:[{l:'La capital de Mexico es ___.', r:'CDMX'},{l:'El agua hierve a ___ grados.', r:'100'}], extras:[]};
+    if(t === 'paragraphs') return {pairs:[{l:'Parrafo o descripcion 1...', r:'Opcion 1'},{l:'Parrafo o descripcion 2...', r:'Opcion 2'}], extras:[]};
+    return {pairs:[{l:'Concepto 1', r:'Definicion 1'},{l:'Concepto 2', r:'Definicion 2'}], extras:[]};
+  }
+  function autoBalance(){
+    var autos = editingQuestions.filter(function(q){ return !q.manual; });
+    if(!autos.length) return;
+    var fixed = 0; editingQuestions.forEach(function(q){ if(q.manual) fixed += q.weight; });
+    var rem = Math.max(0, 100 - fixed), share = Math.floor(rem / autos.length * 10) / 10, acc = 0;
+    autos.forEach(function(q,k){ q.weight = (k === autos.length-1) ? Math.round((rem-acc)*10)/10 : share; acc += share; });
+  }
+  function refreshWeights(){
+    editingQuestions.forEach(function(q,i){
+      var it = questionListContainer.children[i]; if(!it) return;
+      it.querySelector('.qe-weight-input').value = q.weight;
+      it.querySelector('.weight-info').textContent = q.manual ? '(manual)' : '(automatico)';
+    });
+    updateTotalWeightDisplay();
+  }
+  function renderQuestionEditor(){
+    questionListContainer.innerHTML = '';
+    editingQuestions.forEach(function(q, idx){
+      var t = qtype(q), div = document.createElement('div');
+      div.className = 'qe-item'; div.dataset.index = idx; div.dataset.type = t;
+      var tsel = '<select class="qe-type-select">' + Object.keys(QTYPES).map(function(k){ return '<option value="'+k+'"'+(k===t?' selected':'')+'>'+QTYPES[k]+'</option>'; }).join('') + '</select>';
+      var body = '';
+      if(t === 'multiple'){
+        body = '<div class="qe-options">' + q.options.map(function(o,oi){ return '<input type="text" class="qe-opt-input" value="'+esc(o)+'" placeholder="Opcion '+String.fromCharCode(65+oi)+'">'; }).join('') + '</div><div class="qe-correct">Respuesta correcta: <select class="qe-correct-select">' + q.options.map(function(_,oi){ return '<option value="'+oi+'"'+(oi===q.correct?' selected':'')+'>'+String.fromCharCode(65+oi)+'</option>'; }).join('') + '</select></div>';
+      }else if(t === 'truefalse'){
+        body = '<div class="qe-correct">Respuesta correcta: <select class="qe-correct-select"><option value="0"'+(q.correct===0?' selected':'')+'>Verdadero</option><option value="1"'+(q.correct===1?' selected':'')+'>Falso</option></select></div>';
+      }else if(t === 'open'){
+        body = '<textarea class="qe-area qe-answer" placeholder="Respuesta modelo (opcional, aparece en los resultados)">'+esc(q.answer)+'</textarea><input class="qe-text qe-keys" placeholder="Palabras clave separadas por coma (se califican solas; vacio = revision manual)" value="'+esc((q.keywords||[]).join(', '))+'">';
+      }else{
+        var hint = t==='fill' ? 'Una por linea: oracion con ___ => palabra correcta' : (t==='paragraphs' ? 'Una por linea: parrafo => opcion correcta' : 'Una por linea: columna izquierda => columna derecha');
+        body = '<textarea class="qe-area qe-pairs" placeholder="'+hint+'">'+esc((q.pairs||[]).map(function(p){ return p.l+' => '+p.r; }).join('\n'))+'</textarea><div class="weight-info" style="margin-top:4px">'+hint+'</div><input class="qe-text qe-extras" placeholder="Opciones falsas extra, separadas por coma (opcional)" value="'+esc((q.extras||[]).join(', '))+'">';
+      }
+      div.innerHTML = '<div class="qe-header"><span class="qe-num">Pregunta '+(idx+1)+'</span><span class="qe-head-r">'+tsel+'<button class="qe-del"><i class="fas fa-trash"></i> Eliminar</button></span></div><input class="qe-question-input" type="text" value="'+esc(q.question)+'" placeholder="Texto de la pregunta">'+body+'<div class="qe-weight"><i class="fas fa-percent"></i> Valor: <input type="number" class="qe-weight-input" min="0" max="100" step="0.1" value="'+q.weight+'"> % <span class="weight-info">'+(q.manual?'(manual)':'(automatico)')+'</span></div>';
+      questionListContainer.appendChild(div);
+      div.querySelector('.qe-del').addEventListener('click', function(){
+        if(editingQuestions.length <= 1){ alert('Debe haber al menos una pregunta en el examen.'); return; }
+        if(confirm('Eliminar la pregunta ' + (idx+1) + '?')){
+          editingQuestions = collectQuestionsFromEditor(); editingQuestions.splice(idx,1);
+          autoBalance(); renderQuestionEditor();
+          autoSaveEditor();
+        }
+      });
+      div.querySelector('.qe-type-select').addEventListener('change', function(){
+        var nt = this.value; editingQuestions = collectQuestionsFromEditor();
+        var old = editingQuestions[idx];
+        editingQuestions[idx] = Object.assign({type:nt, question:old.question, weight:old.weight, manual:old.manual}, defaultsFor(nt));
+        renderQuestionEditor();
+      });
+      var wi = div.querySelector('.qe-weight-input');
+      wi.addEventListener('input', updateTotalWeightDisplay);
+      wi.addEventListener('change', function(){
+        editingQuestions = collectQuestionsFromEditor(); editingQuestions[idx].manual = true;
+        autoBalance(); refreshWeights();
+      });
+    });
+    updateTotalWeightDisplay();
+  }
+
+  function collectQuestionsFromEditor(){
+    var out = [];
+    questionListContainer.querySelectorAll('.qe-item').forEach(function(item, i){
+      var old = editingQuestions[i] || {}, t = item.dataset.type;
+      var q = {type:t, question: item.querySelector('.qe-question-input').value.trim() || 'Pregunta sin titulo'};
+      var w = parseFloat(item.querySelector('.qe-weight-input').value);
+      q.weight = (isNaN(w) || w < 0) ? 0 : w;
+      if(old.manual) q.manual = true;
+      var cs = item.querySelector('.qe-correct-select');
+      if(t === 'multiple'){
+        q.options = [].map.call(item.querySelectorAll('.qe-opt-input'), function(x){ return x.value.trim() || 'Opcion vacia'; });
+        q.correct = parseInt(cs.value);
+      }else if(t === 'truefalse'){ q.correct = parseInt(cs.value); }
+      else if(t === 'open'){ q.answer = item.querySelector('.qe-answer').value.trim(); q.keywords = splitList(item.querySelector('.qe-keys').value); }
+      else{
+        q.pairs = item.querySelector('.qe-pairs').value.split('\n').map(function(l){ var p = l.split('=>'); return {l:(p[0]||'').trim(), r:(p[1]||'').trim()}; }).filter(function(p){ return p.l && p.r; });
+        q.extras = splitList(item.querySelector('.qe-extras').value);
+      }
+      out.push(q);
+    });
+    return out;
+  }
+
+  function doSaveQuestions(c){
+    saveQuestionsToStorage(c);
+    editingQuestions = JSON.parse(JSON.stringify(c));
+    renderQuestionEditor();
+    alert(c.length + ' preguntas guardadas correctamente. Ponderacion total: 100%');
+  }
+  function scaleTo100(c){
+    var tot = c.reduce(function(s,q){ return s + q.weight; }, 0), acc = 0;
+    c.forEach(function(q,k){
+      q.weight = (k === c.length-1) ? Math.round((100-acc)*10)/10 : Math.round((tot > 0 ? q.weight*100/tot : 100/c.length)*10)/10;
+      acc += q.weight; delete q.manual;
+    });
+    return c;
+  }
+  function saveEditedQuestions(){
+    var c = collectQuestionsFromEditor();
+    if(c.length === 0){ alert('No se pueden guardar 0 preguntas.'); return; }
+    for(var i=0; i<c.length; i++){
+      if(isPairType(c[i].type) && c[i].pairs.length < 2){ alert('La pregunta '+(i+1)+' necesita al menos 2 parejas (una por linea, con =>).'); return; }
+      if(c[i].weight <= 0){ alert('La pregunta '+(i+1)+' debe tener un valor mayor a 0%.'); return; }
+    }
+    editingQuestions = c;
+    var total = Math.round(c.reduce(function(s,q){ return s + q.weight; }, 0) * 10) / 10;
+    if(total !== 100){
+      document.getElementById('pesoMsg').textContent = 'Los valores suman ' + total + '%. ' + (total < 100 ? 'Falta ' : 'Sobra ') + Math.abs(Math.round((100-total)*10)/10) + '% para llegar a 100%.';
+      document.getElementById('modalPeso').classList.add('active');
+      return;
+    }
+    doSaveQuestions(c);
+  }
+  var autoSaveTimer = null;
+  function autoSaveEditor(){
+    if(adminUnlockedContent.style.display === 'none') return;
+    var c;
+    try{ c = collectQuestionsFromEditor(); }catch(e){ return; }
+    if(!c.length) return;
+    editingQuestions = c;
+    var total = Math.round(c.reduce(function(s,q){ return s + q.weight; }, 0) * 10) / 10;
+    var valid = total === 100 && c.every(function(q){ return q.weight > 0 && (!isPairType(q.type) || q.pairs.length >= 2); });
+    if(valid){ saveQuestionsToStorage(c); }
+    else{ touchStamp(); lsSet(DRAFT_KEY, JSON.stringify(c)); }
+  }
+  function scheduleAutoSave(){ clearTimeout(autoSaveTimer); autoSaveTimer = setTimeout(autoSaveEditor, 400); }
+  function isPairType(t){ return t === 'matching' || t === 'paragraphs' || t === 'fill'; }
+
+  function addNewQuestion(){
+    editingQuestions = collectQuestionsFromEditor();
+    editingQuestions.push(Object.assign({type:'multiple', question:'Nueva pregunta ' + (editingQuestions.length+1), weight:0}, defaultsFor('multiple')));
+    autoBalance(); renderQuestionEditor();
+    autoSaveEditor();
+  }
+
+  function renderDyn(q){
+    var t = qtype(q), box = document.getElementById('dynAnswer'), multi = (t === 'multiple');
+    document.getElementById('optionsContainer').style.display = multi ? '' : 'none';
+    box.style.display = multi ? 'none' : 'flex';
+    solicitarAyudaBtn.style.display = multi ? '' : 'none';
+    document.querySelector('.ayuda-info').style.display = multi ? '' : 'none';
+    box.innerHTML = '';
+    if(multi) return;
+    function send(label, fn){ var b = document.createElement('button'); b.className = 'btn btn-next'; b.style.maxWidth = 'none'; b.innerHTML = '<i class="fas fa-paper-plane"></i> ' + label; b.onclick = fn; box.appendChild(b); }
+    if(t === 'truefalse'){
+      var g = document.createElement('div'); g.className = 'options-grid';
+      (q.tfOrder || [0,1]).forEach(function(i){ var b = document.createElement('button'); b.className = 'option-btn'; b.textContent = ['Verdadero','Falso'][i]; b.onclick = function(){ submitDyn(q, i, b); }; g.appendChild(b); });
+      box.appendChild(g);
+    }else if(t === 'open'){
+      var ta = document.createElement('textarea'); ta.className = 'dyn-input'; ta.rows = 5; ta.placeholder = 'Escribe tu respuesta...';
+      box.appendChild(ta); send('Enviar respuesta', function(){ submitDyn(q, ta.value.trim()); });
+    }else{
+      var bank = []; q.pairs.map(function(p){ return p.r; }).concat(q.extras || []).forEach(function(x){ if(bank.indexOf(x) === -1) bank.push(x); });
+      bank = shuffleArray(bank);
+      q.pairs.forEach(function(p){
+        var row = document.createElement('div'); row.className = 'dyn-row';
+        row.innerHTML = '<div>' + esc(p.l) + '</div><select class="dyn-sel"><option value="">-- elige --</option>' + bank.map(function(x){ return '<option value="'+esc(x)+'">'+esc(x)+'</option>'; }).join('') + '</select>';
+        box.appendChild(row);
+      });
+      send('Enviar respuestas', function(){ submitDyn(q, [].map.call(box.querySelectorAll('.dyn-sel'), function(s){ return s.value; })); });
+    }
+  }
+
+  function submitDyn(q, resp, btn){
+    if(isAnswered || gameFinished) return;
+    isAnswered = true;
+    var t = qtype(q), fr = 0, manual = false, w = q.weight || 10;
+    if(t === 'truefalse'){ fr = (resp === q.correct) ? 1 : 0; }
+    else if(t === 'open'){
+      var ks = q.keywords || [];
+      if(ks.length){ var tx = norm(resp); fr = ks.filter(function(k){ return tx.indexOf(norm(k)) !== -1; }).length / ks.length; } else manual = true;
+    }else{
+      var rows = document.querySelectorAll('#dynAnswer .dyn-row'), ok = 0;
+      q.pairs.forEach(function(p,i){
+        var good = resp[i] === p.r; if(good) ok++;
+        rows[i].classList.add(good ? 'ok' : 'bad');
+        if(!good) rows[i].insertAdjacentHTML('beforeend', '<div style="color:#9bffb0;font-size:.85rem">Correcta: ' + esc(p.r) + '</div>');
+      });
+      fr = ok / q.pairs.length;
+    }
+    fr = Math.round(fr * 1000) / 1000;
+    userAnswers.push({questionIndex: currentIndex, selected: 0, correct: 0, weight: w, fraction: fr, response: resp, manual: manual});
+    score = Math.round((score + w * fr) * 100) / 100;
+    scoreDisplayQ.innerHTML = '<i class="fas fa-star"></i> ' + score;
+    scoreDisplayO.innerHTML = '<i class="fas fa-star"></i> ' + score;
+    [].forEach.call(document.querySelectorAll('#dynAnswer button, #dynAnswer select, #dynAnswer textarea'), function(e){ e.disabled = true; });
+    if(t === 'truefalse' && btn) btn.classList.add(fr ? 'correct' : 'wrong');
+    setTimeout(function(){
+      if(gameFinished) return;
+      currentIndex++;
+      if(currentIndex < questions.length) showQuestion(); else finishTrivia();
+    }, manual || t !== 'truefalse' ? 1800 : 1200);
+  }
+
+  function dynSummary(q, ua){
+    var t = qtype(q), r = ua ? ua.response : null, h = '';
+    if(!ua || ua.noAnswer) r = null;
+    if(t === 'truefalse'){
+      [0, 1].forEach(function(i){
+        var lbl = i === 0 ? 'Verdadero' : 'Falso', cls = '', txt = lbl;
+        if(i === q.correct){ cls = 'correct-answer'; txt += ' ✔ Correcta'; if(r === i) txt += ' (alumno)'; }
+        else if(r === i){ cls = 'incorrect-answer'; txt += ' ✘ Alumno'; }
+        h += '<span class="' + cls + '">' + txt + '</span>';
+      });
+      if(r === null) h += '<span class="user-answer">Alumno: (sin respuesta)</span>';
+    }else if(t === 'open'){
+      h = '<span class="user-answer">Alumno: ' + esc(r || '(sin respuesta)') + '</span>';
+      if(q.answer) h += '<span class="correct-answer">Modelo: ' + esc(q.answer) + '</span>';
+      if((q.keywords||[]).length) h += '<span class="correct-answer">Claves: ' + esc(q.keywords.join(', ')) + '</span>';
+    }else{
+      q.pairs.forEach(function(p,i){
+        var v = r ? r[i] : '', good = v === p.r;
+        h += '<div class="pair-row"><span class="pair-l">' + esc(p.l) + ' &rarr;</span>';
+        if(good){
+          h += '<span class="correct-answer">' + esc(v) + ' ✔</span>';
+        }else{
+          h += '<span class="incorrect-answer">' + esc(v || '---') + ' ✘</span><span class="correct-answer">Correcta: ' + esc(p.r) + ' ✔</span>';
+        }
+        h += '</div>';
+      });
+    }
+    return h;
+  }
+
+  function changeAdminCode(){
+    var newCode = newCodeInput.value.trim();
+    var confirmCode = confirmCodeInput.value.trim();
+    codeChangeMessage.className = 'code-message';
+    codeChangeMessage.textContent = '';
+    if(!newCode || newCode.length < 4){
+      codeChangeMessage.className = 'code-message error';
+      codeChangeMessage.textContent = 'El codigo debe tener al menos 4 caracteres.';
+      return;
+    }
+    if(newCode !== confirmCode){
+      codeChangeMessage.className = 'code-message error';
+      codeChangeMessage.textContent = 'Los codigos no coinciden.';
+      return;
+    }
+    if(newCode === ADMIN_CODE){
+      codeChangeMessage.className = 'code-message error';
+      codeChangeMessage.textContent = 'El nuevo codigo es igual al actual.';
+      return;
+    }
+    saveAdminCode(newCode);
+    codeChangeMessage.className = 'code-message success';
+    codeChangeMessage.textContent = 'Codigo cambiado exitosamente a: ' + newCode;
+    newCodeInput.value = '';
+    confirmCodeInput.value = '';
+  }
+
+  function downloadExam(){
+    autoSaveEditor();
+    autoSaveStudentList();
+    var currentQuestions = JSON.parse(JSON.stringify(getStoredQuestions() || editingQuestions));
+    var currentAdminCode = ADMIN_CODE;
+    var currentTitle = examTitle.textContent.replace(/<[^>]*>/g,'').trim() || 'Examen GTU';
+    var currentSubtitle = examSubtitle.textContent.replace(/<[^>]*>/g,'').trim() || 'PONER PALABRAS CLAVES DE LA MATERIA';
+    var currentStudentList = getStudentList();
+
+    EMBEDDED_DATA.questions = currentQuestions;
+    EMBEDDED_DATA.adminCode = currentAdminCode;
+    EMBEDDED_DATA.title = currentTitle;
+    EMBEDDED_DATA.subtitle = currentSubtitle;
+    EMBEDDED_DATA.studentList = currentStudentList;
+    EMBEDDED_DATA.examMinutes = examMinutes;
+    saveTheme();
+
+    closeAdminPanel();
+    resetExamState();
+    showScreen('registerScreen');
+    playerNameInput.value = '';
+    errorMessage.classList.remove('show');
+    playerNameInput.classList.remove('error');
+    sessionStorage.removeItem(EXAM_STATE_KEY);
+    adminLockedContent.style.display = 'block';
+    adminUnlockedContent.style.display = 'none';
+    adminCodeInput.value = '';
+    currentCodeDisplay.textContent = currentAdminCode;
+
+    var embeddedData = {
+      questions: currentQuestions,
+      adminCode: currentAdminCode,
+      title: currentTitle,
+      subtitle: currentSubtitle,
+      studentList: currentStudentList,
+      examMinutes: examMinutes,
+      theme: EMBEDDED_DATA.theme,
+      stamp: (function(){ var t = Date.now(); try{ localStorage.setItem(STAMP_KEY, String(t)); }catch(e){} return t; })()
+    };
+
+    var fullHtml = document.documentElement.outerHTML;
+    var newEmbeddedString = 'var EMBEDDED_DATA = ' + JSON.stringify(embeddedData) + ';';
+    var newHtml = fullHtml.replace(/var EMBEDDED_DATA = \{[\s\S]*?\};/, function(){ return newEmbeddedString; });
+    newHtml = newHtml.replace(/<title>.*?<\/title>/, function(){ return '<title>' + currentTitle + ' PLANTILLA PARA EXAMEN</title>'; });
+
+    var blob = new Blob(['<!DOCTYPE html>\n' + newHtml], { type:'text/html;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'PLANTILLA EXAMEN.html';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 10000);
+  }
+
+  function showJsonMessage(type, text){
+    jsonMessage.className = 'json-message ' + type;
+    jsonMessage.textContent = text;
+  }
+
+  function exportJSON(){
+    var qs = editingQuestions && editingQuestions.length ? collectQuestionsFromEditor() : questions;
+    if(!qs || !qs.length) qs = questions;
+    var title = examTitle.textContent.replace(/<[^>]*>/g,'').trim() || 'Examen GTU';
+    var subtitle = examSubtitle.textContent.replace(/<[^>]*>/g,'').trim();
+    var data = {
+      formato: 'examen-gtu',
+      version: 1,
+      fecha: new Date().toISOString(),
+      title: title,
+      subtitle: subtitle,
+      questions: JSON.parse(JSON.stringify(qs)),
+      studentList: getStudentList(),
+      attempts: getAttempts(),
+      examMinutes: examMinutes
+    };
+    if(jsonIncludeCode.checked) data.adminCode = ADMIN_CODE;
+
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    var safeName = title.replace(/[^\w\-]+/g,'_').replace(/^_+|_+$/g,'') || 'examen';
+    link.href = url;
+    link.download = safeName + '.json';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 10000);
+    showJsonMessage('success', 'Archivo JSON exportado: ' + link.download);
+  }
+
+  function validateImportedData(data){
+    if(!data || typeof data !== 'object' || Array.isArray(data)) return 'El archivo no tiene el formato esperado.';
+    if(data.questions !== undefined){
+      if(!Array.isArray(data.questions) || data.questions.length === 0) return 'La lista de preguntas esta vacia o no es valida.';
+      for(var i=0; i<data.questions.length; i++){
+        var q = data.questions[i];
+        if(!q || typeof q.question !== 'string') return 'La pregunta ' + (i+1) + ' no tiene texto valido.';
+        if((!q.type||q.type==='multiple') && (!Array.isArray(q.options) || q.options.length !== 4)) return 'La pregunta ' + (i+1) + ' debe tener exactamente 4 opciones.';
+        var c = parseInt(q.correct);
+        if((!q.type||q.type==='multiple') && (isNaN(c) || c < 0 || c > 3)) return 'La pregunta ' + (i+1) + ' tiene una respuesta correcta invalida.';
+      }
+    }
+    if(data.studentList !== undefined && (!Array.isArray(data.studentList) || data.studentList.length === 0)) return 'La lista de alumnos esta vacia o no es valida.';
+    if(data.attempts !== undefined && (typeof data.attempts !== 'object' || data.attempts === null || Array.isArray(data.attempts))) return 'Los intentos no tienen un formato valido.';
+    if(data.questions === undefined && data.studentList === undefined && data.title === undefined && data.subtitle === undefined && data.attempts === undefined && data.adminCode === undefined) return 'El archivo no contiene datos del examen.';
+    return null;
+  }
+
+  function applyImportedData(data){
+    var parts = [];
+    if(data.questions){
+      var qs = data.questions.map(function(q){
+        var w = parseFloat(q.weight);
+        var o = JSON.parse(JSON.stringify(q)); o.weight = (isNaN(w) || w <= 0) ? 10 : w; if(o.options) o.options = o.options.map(String); if(o.correct !== undefined) o.correct = parseInt(o.correct); return o;
+      });
+      saveQuestionsToStorage(qs);
+      editingQuestions = JSON.parse(JSON.stringify(qs));
+      renderQuestionEditor();
+      parts.push(qs.length + ' preguntas');
+    }
+    if(typeof data.title === 'string' && data.title.trim()){
+      saveTitle(data.title.trim(), typeof data.subtitle === 'string' ? data.subtitle.trim() : '');
+      examTitleInput.value = data.title.trim();
+      document.title = data.title.trim() + ' PLANTILLA PARA EXAMEN';
+      parts.push('titulo');
+    }
+    if(typeof data.subtitle === 'string' && data.subtitle.trim()){
+      saveTitle('', data.subtitle.trim());
+      examSubtitleInput.value = data.subtitle.trim();
+      parts.push('subtitulo');
+    }
+    if(data.studentList){
+      var list = data.studentList.map(function(n){
+        return String(n).trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      }).filter(function(n){ return n !== ''; });
+      if(list.length){
+        saveStudentList(list);
+        studentListTextarea.value = list.join('\n');
+        updateStudentCount();
+        parts.push(list.length + ' alumnos');
+      }
+    }
+    if(data.examMinutes !== undefined && !isNaN(parseInt(data.examMinutes,10))){
+      saveExamMinutes(data.examMinutes);
+      parts.push('tiempo total');
+    }
+    if(data.attempts){
+      localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(data.attempts));
+      parts.push('intentos');
+    }
+    if(typeof data.adminCode === 'string' && data.adminCode.trim()){
+      saveAdminCode(data.adminCode.trim());
+      parts.push('codigo del profesor');
+    }
+    renderStudentAttemptsList();
+    updateTotalWeightDisplay();
+    return parts;
+  }
+
+  function importJSONFile(file){
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var data;
+      try{
+        data = JSON.parse(reader.result);
+      }catch(e){
+        showJsonMessage('error', 'El archivo no es un JSON valido.');
+        importJsonInput.value = '';
+        return;
+      }
+      var error = validateImportedData(data);
+      if(error){
+        showJsonMessage('error', error);
+        importJsonInput.value = '';
+        return;
+      }
+      if(!confirm('Importar este archivo reemplazara los datos actuales del examen (preguntas, titulo, alumnos e intentos incluidos en el archivo). Deseas continuar?')){
+        importJsonInput.value = '';
+        return;
+      }
+      var parts = applyImportedData(data);
+      showJsonMessage('success', 'Importacion exitosa: ' + parts.join(', ') + '.');
+      importJsonInput.value = '';
+    };
+    reader.onerror = function(){
+      showJsonMessage('error', 'No se pudo leer el archivo.');
+      importJsonInput.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  function loadStudentListInEditor(){
+    var list = getStudentList();
+    studentListTextarea.value = list.join('\n');
+    updateStudentCount();
+    renderStudentAttemptsList();
+  }
+
+  function updateStudentCount(){
+    var lines = studentListTextarea.value.split('\n').filter(function(l){ return l.trim() !== ''; });
+    studentCount.textContent = 'Total: ' + lines.length + ' alumnos';
+  }
+
+  function unlockAdminPanel(){
+    if(alarmActive) return;
+    var code = adminCodeInput.value.trim();
+    if(code === ADMIN_CODE){
+      adminLockedContent.style.display = 'none';
+      adminUnlockedContent.style.display = 'block';
+      loadStudentListInEditor();
+      var draftQ = null;
+      try{ var dr = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); if(Array.isArray(dr) && dr.length) draftQ = dr; }catch(e){}
+      editingQuestions = JSON.parse(JSON.stringify(draftQ || getStoredQuestions() || questions));
+      renderQuestionEditor();
+      adminCodeInput.value = '';
+      adminCodeInput.style.borderColor = 'rgba(' + currentTheme.accentRgb + ',0.3)';
+      currentCodeDisplay.textContent = ADMIN_CODE;
+      examMinutesInput.value = examMinutes;
+      var titleText = examTitle.textContent.replace(/<[^>]*>/g,'').trim();
+      examTitleInput.value = titleText || 'Examen GTU';
+      var subtitleText = examSubtitle.textContent.replace(/<[^>]*>/g,'').trim();
+      examSubtitleInput.value = subtitleText || 'PONER PALABRAS CLAVES DE LA MATERIA';
+      titleMessage.className = 'title-message';
+      titleMessage.textContent = '';
+      jsonMessage.className = 'json-message';
+      jsonMessage.textContent = '';
+      updateTotalWeightDisplay();
+      renderStudentAttemptsList();
+    }else{
+      adminCodeInput.style.borderColor = '#ff4444';
+      adminCodeInput.classList.add('shake');
+      playShakeSound();
+      setTimeout(function(){ adminCodeInput.classList.remove('shake'); }, 800);
+    }
+  }
+
+  function closeAdminPanel(){
+    adminPanel.classList.remove('active');
+    adminLockedContent.style.display = 'block';
+    adminUnlockedContent.style.display = 'none';
+    adminCodeInput.value = '';
+    adminCodeInput.style.borderColor = 'rgba(' + currentTheme.accentRgb + ',0.3)';
+  }
+
+  function saveStudentListFromEditor(){
+    var lines = studentListTextarea.value.split('\n').filter(function(l){ return l.trim() !== ''; });
+    if(lines.length === 0){ alert('La lista no puede estar vacia. Agrega al menos un alumno.'); return; }
+    var formattedLines = lines.map(function(line){ return line.trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); });
+    saveStudentList(formattedLines);
+    studentListTextarea.value = formattedLines.join('\n');
+    updateStudentCount();
+    renderStudentAttemptsList();
+    alert('Lista guardada. ' + formattedLines.length + ' alumnos autorizados.');
+  }
+
+  startBtn.addEventListener('click', startGame);
+  playerNameInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') startGame(); });
+  playerNameInput.addEventListener('input', function(){ errorMessage.classList.remove('show'); playerNameInput.classList.remove('error'); });
+  showOptionsBtn.addEventListener('click', showOptions);
+  optionsBtns.forEach(function(btn){ btn.addEventListener('click', handleOptionClick); });
+  resultsBtn.addEventListener('click', generateResultsImage);
+
+  alarmSilenceBtn.addEventListener('click', silenceAlarm);
+  alarmCodeInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') silenceAlarm(); });
+
+  adminToggle.addEventListener('click', function(){
+    if(alarmActive) return;
+    adminPanel.classList.add('active');
+    adminLockedContent.style.display = 'block';
+    adminUnlockedContent.style.display = 'none';
+    adminCodeInput.value = '';
+    adminCodeInput.style.borderColor = 'rgba(' + currentTheme.accentRgb + ',0.3)';
+    currentCodeDisplay.textContent = ADMIN_CODE;
+  });
+  adminUnlockBtn.addEventListener('click', unlockAdminPanel);
+  adminCodeInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') unlockAdminPanel(); });
+  closeAdminBtn.addEventListener('click', closeAdminPanel);
+  adminPanel.addEventListener('click', function(e){ if(e.target === adminPanel) closeAdminPanel(); });
+  saveStudentListBtn.addEventListener('click', saveStudentListFromEditor);
+  studentListTextarea.addEventListener('input', updateStudentCount);
+  addQuestionBtn.addEventListener('click', addNewQuestion);
+  (function(){
+    var map = {colBg1:'bg1', colBg2:'bg2', colBg3:'bg3', colAccent:'accent', colLight:'light'};
+    var msg = document.getElementById('themeMessage'), msgTimer = null;
+    function flash(t){ msg.textContent = t; msg.style.display = 'block'; clearTimeout(msgTimer); msgTimer = setTimeout(function(){ msg.style.display = 'none'; }, 2200); }
+    Object.keys(map).forEach(function(id){
+      var el = document.getElementById(id);
+      el.addEventListener('input', function(){ var t = {bg1:currentTheme.bg1, bg2:currentTheme.bg2, bg3:currentTheme.bg3, accent:currentTheme.accent, light:currentTheme.light}; t[map[id]] = el.value; applyTheme(t); });
+      el.addEventListener('change', function(){ saveTheme(); flash('Colores guardados.'); });
+    });
+    var box = document.getElementById('themePresets');
+    Object.keys(THEME_PRESETS).forEach(function(name){
+      var p = THEME_PRESETS[name], b = document.createElement('button');
+      b.type = 'button'; b.className = 'preset'; b.textContent = name === 'Original' ? 'Restaurar original' : name;
+      b.style.background = 'linear-gradient(135deg,' + p.bg1 + ',' + p.bg2 + ' 55%,' + p.accent + ')';
+      b.addEventListener('click', function(){ applyTheme(p); saveTheme(); flash('Colores "' + name + '" aplicados y guardados.'); });
+      box.appendChild(b);
+    });
+  })();
+  questionListContainer.addEventListener('input', scheduleAutoSave);
+  questionListContainer.addEventListener('change', scheduleAutoSave);
+  var studentSaveTimer = null;
+  function autoSaveStudentList(){
+    var lines = studentListTextarea.value.split('\n').filter(function(l){ return l.trim() !== ''; });
+    if(!lines.length) return;
+    saveStudentList(lines.map(function(l){ return l.trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }));
+    renderStudentAttemptsList();
+  }
+  studentListTextarea.addEventListener('input', function(){ clearTimeout(studentSaveTimer); studentSaveTimer = setTimeout(autoSaveStudentList, 500); });
+  saveQuestionsBtn.addEventListener('click', saveEditedQuestions);
+  resetQuestionsBtn.addEventListener('click', resetQuestionsToDefault);
+  document.getElementById('autoWeightBtn').addEventListener('click', function(){
+    editingQuestions = collectQuestionsFromEditor();
+    editingQuestions.forEach(function(q){ delete q.manual; });
+    autoBalance(); refreshWeights();
+    autoSaveEditor();
+  });
+  document.getElementById('pesoFixBtn').addEventListener('click', function(){ document.getElementById('modalPeso').classList.remove('active'); });
+  document.getElementById('pesoAutoBtn').addEventListener('click', function(){
+    document.getElementById('modalPeso').classList.remove('active');
+    doSaveQuestions(scaleTo100(collectQuestionsFromEditor()));
+  });
+
+  changeCodeBtn.addEventListener('click', changeAdminCode);
+  newCodeInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') changeAdminCode(); });
+  confirmCodeInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') changeAdminCode(); });
+
+  updateTitleBtn.addEventListener('click', updateTitle);
+  examTitleInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') updateTitle(); });
+  examSubtitleInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') updateTitle(); });
+
+  downloadExamBtn.addEventListener('click', downloadExam);
+
+  exportJsonBtn.addEventListener('click', exportJSON);
+  importJsonBtn.addEventListener('click', function(){ importJsonInput.click(); });
+  importJsonInput.addEventListener('change', function(){ importJSONFile(this.files[0]); });
+
+  solicitarAyudaBtn.addEventListener('click', solicitarAyuda);
+  ayudaConfirmBtn.addEventListener('click', activarAyuda);
+  ayudaCodeInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') activarAyuda(); });
+  ayudaCancelBtn.addEventListener('click', cerrarModalAyuda);
+  modalAyuda.addEventListener('click', function(e){ if(e.target === modalAyuda) cerrarModalAyuda(); });
+
+  intentoConfirmBtn.addEventListener('click', autorizarIntento);
+  intentoCodeInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') autorizarIntento(); });
+  modalIntento.addEventListener('click', function(e){
+    if(e.target === modalIntento){
+      modalIntento.classList.remove('active');
+      pendingStart = false;
+      pendingName = '';
+    }
+  });
+
+  reinicioConfirmBtn.addEventListener('click', autorizarReinicio);
+  reinicioCodeInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') autorizarReinicio(); });
+  reinicioCancelBtn.addEventListener('click', cerrarModalReinicio);
+  modalReinicio.addEventListener('click', function(e){
+    if(e.target === modalReinicio) cerrarModalReinicio();
+  });
+
+  resetAllAttemptsBtn.addEventListener('click', resetAllStudentAttempts);
+
+  saveExamTimeBtn.addEventListener('click', function(){
+    saveExamMinutes(examMinutesInput.value);
+    examTimeMessage.textContent = examMinutes > 0 ? ('Tiempo guardado: ' + examMinutes + ' minuto(s) para todo el examen.') : 'Tiempo guardado: sin limite de tiempo.';
+    examTimeMessage.classList.add('show');
+    setTimeout(function(){ examTimeMessage.classList.remove('show'); }, 4000);
+  });
+
+  window.addEventListener('beforeunload', function(e){
+    if(isInExam && !gameFinished && !alarmActive){
+      handleAbandon();
+      e.preventDefault();
+      e.returnValue = 'Estas abandonando el examen. Estas seguro?';
+      return e.returnValue;
+    }
+  });
+
+  window.addEventListener('blur', function(){
+    if(isInExam && !gameFinished && !alarmActive) handleAbandon();
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden && isInExam && !gameFinished && !alarmActive) handleAbandon();
+  });
+
+  window.addEventListener('pagehide', function(e){
+    if(isInExam && !gameFinished && !alarmActive) saveExamState();
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(isInExam && !gameFinished && !alarmActive){
+      if((e.ctrlKey && (e.key === 'w' || e.key === 'W' || e.key === 'n' || e.key === 'N' || e.key === 't' || e.key === 'T'))){
+        e.preventDefault();
+        e.stopPropagation();
+        handleAbandon();
+        return false;
+      }
+    }
+  });
+
+  var STAMP_KEY = 'gtu_data_stamp';
+  function touchStamp(){ try{ localStorage.setItem(STAMP_KEY, String(Date.now())); }catch(e){} }
+  function syncFromLocal(){
+    var ls = 0;
+    try{ ls = parseInt(localStorage.getItem(STAMP_KEY) || '0', 10) || 0; }catch(e){}
+    var es = EMBEDDED_DATA.stamp || 0;
+    if(es > ls){ try{ localStorage.setItem(STAMP_KEY, String(es)); }catch(e){} return; }
+    try{
+      var q = JSON.parse(localStorage.getItem(QUESTIONS_KEY) || 'null');
+      if(Array.isArray(q) && q.length) EMBEDDED_DATA.questions = q;
+      var st = JSON.parse(localStorage.getItem(STUDENT_LIST_KEY) || 'null');
+      if(Array.isArray(st) && st.length) EMBEDDED_DATA.studentList = st;
+      var t = localStorage.getItem(TITLE_KEY); if(t) EMBEDDED_DATA.title = t;
+      var sb = localStorage.getItem(SUBTITLE_KEY); if(sb) EMBEDDED_DATA.subtitle = sb;
+      var c = localStorage.getItem(ADMIN_CODE_KEY); if(c) EMBEDDED_DATA.adminCode = c;
+      var m = localStorage.getItem(EXAM_MINUTES_KEY); if(m !== null && m !== '') EMBEDDED_DATA.examMinutes = parseMinutes(m);
+      var th = JSON.parse(localStorage.getItem(THEME_KEY) || 'null'); if(th && validHex(th.bg1)) EMBEDDED_DATA.theme = th;
+    }catch(e){}
+  }
+
+  function init(){
+    syncFromLocal();
+    if(loadEmbeddedData()){
+      if(EMBEDDED_DATA.questions){
+        questions = JSON.parse(JSON.stringify(EMBEDDED_DATA.questions));
+        editingQuestions = JSON.parse(JSON.stringify(questions));
+        localStorage.setItem(QUESTIONS_KEY, JSON.stringify(questions));
+      }
+      if(EMBEDDED_DATA.adminCode){
+        ADMIN_CODE = EMBEDDED_DATA.adminCode;
+        localStorage.setItem(ADMIN_CODE_KEY, ADMIN_CODE);
+      }
+      if(EMBEDDED_DATA.title) localStorage.setItem(TITLE_KEY, EMBEDDED_DATA.title);
+      if(EMBEDDED_DATA.subtitle) localStorage.setItem(SUBTITLE_KEY, EMBEDDED_DATA.subtitle);
+      if(EMBEDDED_DATA.studentList && Array.isArray(EMBEDDED_DATA.studentList)){
+        localStorage.setItem(STUDENT_LIST_KEY, JSON.stringify(EMBEDDED_DATA.studentList));
+      }
+    }
+
+    if(EMBEDDED_DATA.examMinutes !== undefined) localStorage.setItem(EXAM_MINUTES_KEY, String(parseMinutes(EMBEDDED_DATA.examMinutes)));
+    if(EMBEDDED_DATA.theme) lsSet(THEME_KEY, JSON.stringify(EMBEDDED_DATA.theme));
+    loadTheme();
+    loadExamMinutes();
+    loadAdminCode();
+    loadTitle();
+    loadQuestions();
+
+    var restored = restoreExamState();
+    if(!restored){
+      showScreen('registerScreen');
+      playerNameInput.value = '';
+      errorMessage.classList.remove('show');
+      playerNameInput.classList.remove('error');
+    }
+
+    adminLockedContent.style.display = 'block';
+    adminUnlockedContent.style.display = 'none';
+    adminCodeInput.value = '';
+    currentCodeDisplay.textContent = ADMIN_CODE;
+
+    optionsBtns.forEach(function(btn, i){ btn.textContent = ['A','B','C','D'][i]; });
+
+    if(!localStorage.getItem(STUDENT_LIST_KEY)){
+      var defaultList = ['JUAN PEREZ','MARIA GARCIA','CARLOS LOPEZ','ANA MARTINEZ'];
+      saveStudentList(defaultList);
+    }
+
+    blockRefresh();
+    actualizarContadorAyudas();
+    actualizarDetectorDispositivo();
+
+    if(adminUnlockedContent.style.display !== 'none') renderQuestionEditor();
+    calculateTotalWeight();
+
+    renderStudentAttemptsList();
+  }
+
+  init();
+})();
+</script>
+
+</body></html>
