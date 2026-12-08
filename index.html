@@ -2645,7 +2645,7 @@ CARLOS LOPEZ"></textarea>
     clearTimeout(fbTimer); fbTimer = setTimeout(fbPushNow, 1500);
   }
   function fbLogin(pass){
-    if(!fbAuth) return (pass === ADMIN_CODE) ? Promise.resolve() : Promise.reject();
+    if(!fbAuth) return Promise.reject({code:'sin-firebase'});
     return fbAuth.signInWithEmailAndPassword(PROF_EMAIL, pass).then(function(){
       return fbFetchConfig().then(function(found){ if(!found) return fbPushNow(); }).then(function(){
         if(localStorage.getItem('gtu_code_reset') !== 'gtu1995-v1'){ saveAdminCode('GTU1995'); lsSet('gtu_code_reset','gtu1995-v1'); return fbPushNow(); }
@@ -2663,7 +2663,7 @@ CARLOS LOPEZ"></textarea>
     if(!e){ d.textContent = ''; return; }
     var c = (e && e.code) || '', m = {
       'auth/invalid-credential':'Contrasena incorrecta.', 'auth/wrong-password':'Contrasena incorrecta.', 'auth/user-not-found':'No existe el usuario profesor@examen.com en Firebase.',
-      'auth/too-many-requests':'Demasiados intentos. Espera unos minutos y vuelve a intentar.', 'auth/unauthorized-domain':'Este dominio no esta autorizado en Firebase (Authentication > Configuracion > Dominios autorizados).',
+      'auth/too-many-requests':'No se pudo iniciar sesion. Intenta de nuevo.', 'auth/unauthorized-domain':'Este dominio no esta autorizado en Firebase (Authentication > Configuracion > Dominios autorizados).',
       'auth/network-request-failed':'Sin conexion con Firebase.', 'permission-denied':'Firestore rechazo la operacion: revisa las reglas.'
     };
     d.textContent = m[c] || ('Error: ' + (c || (e && e.message) || 'desconocido'));
@@ -2707,7 +2707,13 @@ CARLOS LOPEZ"></textarea>
       }).catch(function(){ out.textContent = 'No se pudieron cargar los resultados.'; });
     });
   }
-  function fbBoot(){ if(fbDb) fbFetchConfig().catch(function(e){ console.warn(e); }); }
+  function fbBoot(){
+    var l = document.createElement('label');
+    l.style.cssText = 'display:block;text-align:center;margin-top:10px;font-size:.85rem;color:#aac2db;cursor:pointer;';
+    l.innerHTML = '<input type="checkbox" id="fbShowPass"> Mostrar contrasena';
+    adminLockedContent.appendChild(l);
+    document.getElementById('fbShowPass').addEventListener('change', function(){ adminCodeInput.type = this.checked ? 'text' : 'password'; });
+    if(fbDb) fbFetchConfig().catch(function(e){ console.warn(e); }); }
   /* ===== FIN FIREBASE ===== */
 
   init();
