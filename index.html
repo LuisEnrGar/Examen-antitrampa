@@ -2657,9 +2657,7 @@ CARLOS LOPEZ"></textarea>
     return fbAuth.signInWithEmailAndPassword(em, pass).then(function(){
       SLUG = cleanSlug(em.split('@')[0]);
       try{ localStorage.setItem('gtu_prof_email', em); }catch(e){}
-      return fbFetchConfig().then(function(found){ if(!found){ if(SLUG !== 'profesor') fbApply(BASE_DEFAULTS); return fbPushNow(); } }).then(function(){
-        if(localStorage.getItem('gtu_code_reset') !== 'gtu1995-v1'){ saveAdminCode('GTU1995'); lsSet('gtu_code_reset','gtu1995-v1'); return fbPushNow(); }
-      });
+      return fbFetchConfig().then(function(found){ if(!found){ if(SLUG !== 'profesor') fbApply(BASE_DEFAULTS); return fbPushNow(); } });
     }).then(function(){
       return fbRoot().collection('intentos').get().then(function(qs){
         var m = {}; qs.forEach(function(d){ m[d.id] = d.data().count || 0; });
