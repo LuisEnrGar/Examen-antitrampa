@@ -310,8 +310,10 @@
 <div class="modal-ayuda" id="modalAyuda">
   <div class="modal-content">
     <h3><i class="fas fa-hand-holding-heart"></i> Solicitar ayuda</h3>
-    <p>Ingresa el codigo del profesor para activar la ayuda. Se eliminaran dos opciones incorrectas.</p>
+    <p>Envia la solicitud y tu profesor la aprueba desde su dispositivo. Se eliminaran dos opciones incorrectas.</p>
     <div class="modal-input-group">
+      <button class="btn btn-success" id="ayudaPedirBtn" type="button"><i class="fas fa-paper-plane"></i> Enviar solicitud al profesor</button>
+      <p style="margin:6px 0 0;font-size:.8rem;">O, si el profesor esta contigo, que escriba su codigo:</p>
       <input type="password" id="ayudaCodeInput" placeholder="Codigo del profesor..." maxlength="20">
       <button class="btn btn-ayuda" id="ayudaConfirmBtn"><i class="fas fa-check"></i> Activar ayuda</button>
       <div class="modal-error" id="ayudaError">Codigo incorrecto. Intenta de nuevo.</div>
@@ -700,6 +702,9 @@ CARLOS LOPEZ"></textarea>
   var ayudasDisponibles = 2;
   var ayudasUsadas = 0;
   var ayudaUsadaEnPregunta = false;
+  var ayudaCupo = 2;          // ayudas que el profesor asigno a este alumno
+  var ayudaPendiente = null;  // id de la solicitud que espera respuesta
+  var ayudaStop = null;
   var pendingStart = false;
   var pendingName = '';
   var pendingReinicio = false;
@@ -1181,6 +1186,7 @@ CARLOS LOPEZ"></textarea>
         scoreDisplayQ.innerHTML = '<i class="fas fa-star"></i> ' + score;
         scoreDisplayO.innerHTML = '<i class="fas fa-star"></i> ' + score;
         actualizarContadorAyudas();
+        fbVigilarAyudas();
         triggerAlarm(true);
         startExamTimer(state.examEndTime || 0);
         setTimeout(function(){ fbVigilarBloqueo(playerName); }, 0);
@@ -1362,6 +1368,8 @@ CARLOS LOPEZ"></textarea>
       ayudaCountDisplay.classList.remove('usada');
       solicitarAyudaBtn.disabled = false;
     }
+    if(ayudaPendiente) solicitarAyudaBtn.disabled = true;
+    solicitarAyudaBtn.innerHTML = ayudaPendiente ? '<i class="fas fa-hourglass-half"></i> Esperando al profesor...' : '<i class="fas fa-hand-holding-heart"></i> Pedir ayuda';
     var ayudaInfo = document.querySelector('.ayuda-info .ayuda-count');
     if(ayudaInfo){
       ayudaInfo.textContent = ayudasDisponibles;
@@ -1403,10 +1411,24 @@ CARLOS LOPEZ"></textarea>
       playShakeSound();
       return;
     }
-    if(ayudasDisponibles <= 0){ mostrarAyudaError('No tienes mas ayudas disponibles.'); cerrarModalAyuda(); return; }
-    if(ayudaUsadaEnPregunta){ mostrarAyudaError('Ya usaste una ayuda en esta pregunta.'); cerrarModalAyuda(); return; }
-    if(isAnswered || gameFinished){ mostrarAyudaError('No puedes pedir ayuda en este momento.'); cerrarModalAyuda(); return; }
+    fbCancelarAyuda();
+    aplicarAyuda();
+  }
 
+  function avisoAyuda(texto){
+    var msg = document.createElement('div');
+    msg.style.cssText = 'background:rgba(108,91,123,0.3); color:#e8d8f0; padding:8px 16px; border-radius:20px; font-size:.9rem; margin-top:8px; text-align:center; border:1px solid #6c5b7b;';
+    msg.textContent = texto;
+    msg.className = 'ayuda-mensaje';
+    var container = document.getElementById('optionsContainer').parentNode;
+    var existing = container.querySelector('.ayuda-mensaje');
+    if(existing) existing.remove();
+    container.appendChild(msg);
+    setTimeout(function(){ if(msg.parentNode) msg.remove(); }, 4000);
+  }
+
+  function aplicarAyuda(){
+    if(ayudasDisponibles <= 0 || ayudaUsadaEnPregunta || isAnswered || gameFinished){ cerrarModalAyuda(); return; }
     var q = questions[currentIndex];
     var correctIndex = q.correct;
     var incorrectIndices = [];
@@ -1431,15 +1453,7 @@ CARLOS LOPEZ"></textarea>
     actualizarContadorAyudas();
     cerrarModalAyuda();
 
-    var msg = document.createElement('div');
-    msg.style.cssText = 'background:rgba(108,91,123,0.3); color:#e8d8f0; padding:8px 16px; border-radius:20px; font-size:.9rem; margin-top:8px; text-align:center; border:1px solid #6c5b7b;';
-    msg.innerHTML = 'Ayuda activada: se eliminaron 2 opciones incorrectas. Te quedan ' + ayudasDisponibles + ' ayuda(s).';
-    var container = document.getElementById('optionsContainer').parentNode;
-    var existing = container.querySelector('.ayuda-mensaje');
-    if(existing) existing.remove();
-    msg.className = 'ayuda-mensaje';
-    container.appendChild(msg);
-    setTimeout(function(){ if(msg.parentNode) msg.remove(); }, 4000);
+    avisoAyuda('Ayuda activada: se eliminaron 2 opciones incorrectas. Te quedan ' + ayudasDisponibles + ' ayuda(s).');
     saveExamState();
   }
 
@@ -1663,6 +1677,7 @@ CARLOS LOPEZ"></textarea>
     if(btn.classList.contains('eliminated')) return;
 
     isAnswered = true;
+    fbCancelarAyuda();
     var selectedIdx = parseInt(btn.dataset.index);
     var isCorrect = btn.dataset.correct === 'true';
     var q = questions[currentIndex];
@@ -1704,6 +1719,7 @@ CARLOS LOPEZ"></textarea>
     if(gameFinished) return;
     gameFinished = true;
     isInExam = false;
+    fbCancelarAyuda();
     stopTimer();
     timerBadgeO.classList.remove('warning');
     timerBadgeQ.classList.remove('warning');
@@ -1725,7 +1741,7 @@ CARLOS LOPEZ"></textarea>
 
     if(ayudasUsadas > 0){
       ayudaUsedRow.style.display = 'flex';
-      finalAyudaCount.textContent = ayudasUsadas + '/2';
+      finalAyudaCount.textContent = ayudasUsadas + '/' + Math.max(ayudaCupo, ayudasUsadas);
     }else{
       ayudaUsedRow.style.display = 'none';
     }
@@ -1783,7 +1799,7 @@ CARLOS LOPEZ"></textarea>
     ayudasDisponibles = 2;
     ayudasUsadas = 0;
     ayudaUsadaEnPregunta = false;
-    actualizarContadorAyudas();
+    fbVigilarAyudas();
     startExamTimer();
     showQuestion();
     fbVigilarBloqueo(playerName);
@@ -2492,6 +2508,7 @@ CARLOS LOPEZ"></textarea>
 
   solicitarAyudaBtn.addEventListener('click', solicitarAyuda);
   ayudaConfirmBtn.addEventListener('click', activarAyuda);
+  document.getElementById('ayudaPedirBtn').addEventListener('click', fbPedirAyuda);
   ayudaCodeInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') activarAyuda(); });
   ayudaCancelBtn.addEventListener('click', cerrarModalAyuda);
   modalAyuda.addEventListener('click', function(e){ if(e.target === modalAyuda) cerrarModalAyuda(); });
@@ -2939,6 +2956,66 @@ CARLOS LOPEZ"></textarea>
     var c = document.getElementById('fbAlarmas'); if(c) c.remove();
     ctrlStops.forEach(function(f){ f(); }); ctrlStops = [];
     var k = document.getElementById('fbCtrl'); if(k) k.remove();
+    var sol = document.getElementById('fbSolicitudes'); if(sol) sol.remove();
+  }
+
+  /* ----- Ayudas a distancia ----- */
+  // cupo y respuestas viven en control/ayudas (lo escribe solo el profesor);
+  // la solicitud del alumno viaja en su documento de alarmas
+  function fbAyudasDoc(){ return fbRoot().collection('control').doc('ayudas'); }
+  function cupoDe(d){ return d && d.cupo !== undefined ? Number(d.cupo) : 2; }
+  function ponerCupo(n){
+    ayudaCupo = n;
+    ayudasDisponibles = Math.max(0, n - ayudasUsadas);
+    actualizarContadorAyudas();
+  }
+  function fbVigilarAyudas(){
+    if(ayudaStop){ ayudaStop(); ayudaStop = null; }
+    ayudaPendiente = null;
+    if(!fbDb){ ponerCupo(2); return; }
+    var name = playerName;
+    ponerCupo(0);
+    ayudaStop = fbAyudasDoc().onSnapshot(function(d){
+      var mio = (d.exists && (d.data().alumnos || {})[name]) || null;
+      ponerCupo(cupoDe(mio));
+      if(!ayudaPendiente || !mio) return;
+      if(mio.ok === ayudaPendiente){
+        ayudaPendiente = null;
+        aplicarAyuda();
+        fbEstadoSolicitud('usada');
+        actualizarContadorAyudas();
+      }else if(mio.no === ayudaPendiente){
+        ayudaPendiente = null;
+        actualizarContadorAyudas();
+        avisoAyuda('Tu profesor no aprobo la ayuda en esta pregunta.');
+      }
+    }, function(e){ console.warn(e); ponerCupo(2); });
+  }
+  function fbEstadoSolicitud(estado){
+    if(!fbDb || !playerName) return;
+    fbAlarmaDoc().set({ ayudaReq: { estado: estado } }, { merge: true }).catch(function(e){ console.warn(e); });
+  }
+  function fbPedirAyuda(){
+    if(ayudaPendiente || ayudasDisponibles <= 0 || ayudaUsadaEnPregunta || isAnswered || gameFinished){ cerrarModalAyuda(); return; }
+    if(!fbDb){ mostrarAyudaError('Sin conexion. Pide al profesor que escriba su codigo.'); return; }
+    var id = Date.now();
+    ayudaPendiente = id;
+    actualizarContadorAyudas();
+    cerrarModalAyuda();
+    avisoAyuda('Solicitud enviada. Puedes esperar o contestar; el tiempo sigue corriendo.');
+    fbAlarmaDoc().set({ name: playerName, ayudaReq: { id: id, num: currentIndex + 1, texto: questions[currentIndex].question, estado: 'pendiente' } }, { merge: true }).catch(function(e){
+      console.warn(e);
+      if(ayudaPendiente !== id) return;
+      ayudaPendiente = null;
+      actualizarContadorAyudas();
+      avisoAyuda('No se pudo enviar la solicitud. Avisa a tu profesor.');
+    });
+  }
+  function fbCancelarAyuda(){
+    if(!ayudaPendiente) return;
+    ayudaPendiente = null;
+    fbEstadoSolicitud('cancelada');
+    actualizarContadorAyudas();
   }
 
   /* ----- Inicio del examen y alumnos desactivados ----- */
@@ -2978,6 +3055,7 @@ CARLOS LOPEZ"></textarea>
   function fbExpulsar(){
     stopTimer();
     gameFinished = true; isInExam = false;
+    fbCancelarAyuda();
     apagarAlarmaLocal();
     if(alumnoStop){ alumnoStop(); alumnoStop = null; }
     cerrarModalAyuda();
@@ -2999,7 +3077,7 @@ CARLOS LOPEZ"></textarea>
     var k = document.createElement('div');
     k.id = 'fbCtrl';
     k.style.cssText = 'background:rgba(255,255,255,.05);border:1px solid rgba(var(--c-accent-rgb),.35);border-radius:20px;padding:20px;margin-top:12px;color:#c7d9e8;';
-    k.innerHTML = '<label style="margin-top:0;"><i class="fas fa-play-circle"></i> Control del examen</label><p id="fbEst" style="margin:8px 0;">Consultando...</p><button class="btn btn-success" id="fbAbrir">Iniciar examen</button><label><i class="fas fa-bell"></i> Alertas y desactivar alumnos</label><p id="fbTotal" style="margin:6px 0;">Total de alertas: 0</p><div id="fbBloq" style="max-height:260px;overflow:auto;"></div><button class="btn btn-danger" id="fbCero" style="margin-top:12px;"><i class="fas fa-bell-slash"></i> Reiniciar alarmas</button>';
+    k.innerHTML = '<label style="margin-top:0;"><i class="fas fa-play-circle"></i> Control del examen</label><p id="fbEst" style="margin:8px 0;">Consultando...</p><button class="btn btn-success" id="fbAbrir">Iniciar examen</button><label><i class="fas fa-bell"></i> Ayudas, alertas y desactivar alumnos</label><p style="font-size:.85rem;margin:6px 0;">Elige cuantas ayudas tiene cada alumno por intento (0 = no puede pedir). Las solicitudes aparecen abajo de tu pantalla mientras este panel siga abierto.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;"><button type="button" class="btn-mini" data-todos="2">Todos: 2 ayudas</button><button type="button" class="btn-mini" data-todos="0">Nadie puede pedir ayuda</button></div><p id="fbTotal" style="margin:6px 0;">Total de alertas: 0</p><div id="fbBloq" style="max-height:260px;overflow:auto;"></div><button class="btn btn-danger" id="fbCero" style="margin-top:12px;"><i class="fas fa-bell-slash"></i> Reiniciar alarmas</button>';
     antes.parentNode.insertBefore(k, antes);
     var est = k.querySelector('#fbEst'), btn = k.querySelector('#fbAbrir'), lista = k.querySelector('#fbBloq'), abierto = false;
     function error(e){ est.textContent = 'Error (' + (e.code || e.message) + '). Revisa las reglas de Firestore.'; }
@@ -3010,15 +3088,50 @@ CARLOS LOPEZ"></textarea>
       btn.className = 'btn ' + (abierto ? 'btn-danger' : 'btn-success');
     }, error));
     btn.onclick = function(){ fbEstado().set({ abierto: !abierto }).catch(fbFallo); };
-    var fuera = {}, veces = {};
+    var fuera = {}, veces = {}, cupos = {}, pedidas = {}, avisadas = {};
+    function guardarAyuda(cambios){ return fbAyudasDoc().set({ alumnos: cambios }, { merge: true }).catch(fbFallo); }
+    k.querySelectorAll('[data-todos]').forEach(function(b){
+      b.onclick = function(){
+        var cambios = {};
+        getStudentList().forEach(function(n){ cambios[n] = { cupo: Number(b.getAttribute('data-todos')) }; });
+        guardarAyuda(cambios);
+      };
+    });
+    function pintarSolicitudes(){
+      var caja = document.getElementById('fbSolicitudes');
+      if(!caja){
+        caja = document.createElement('div'); caja.id = 'fbSolicitudes';
+        caja.style.cssText = 'position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:92%;max-width:520px;max-height:60vh;overflow:auto;z-index:10001;';
+        document.body.appendChild(caja);
+      }
+      caja.innerHTML = '';
+      var nueva = false;
+      Object.keys(pedidas).forEach(function(n){
+        var r = pedidas[n], c = cupos[n] || {};
+        if(c.ok === r.id || c.no === r.id) return;
+        if(!avisadas[r.id]){ avisadas[r.id] = true; nueva = true; }
+        var t = document.createElement('div');
+        t.style.cssText = 'background:#3d2c4a;border:3px solid #b8a0c8;border-radius:18px;padding:14px 16px;margin-top:8px;color:#fff;font-weight:700;';
+        t.innerHTML = '<div><i class="fas fa-life-ring"></i> ' + esc(n) + ' pide ayuda</div><div style="font-weight:400;font-size:.85rem;margin:6px 0 10px;">Pregunta ' + esc(r.num) + ': ' + esc(r.texto) + '</div>';
+        [['Habilitar ayuda', 'ok', '#2e9b5e'], ['Rechazar', 'no', '#b13e4b']].forEach(function(o){
+          var b = document.createElement('button'); b.className = 'btn-mini';
+          b.style.cssText = 'background:' + o[2] + ';margin-right:8px;padding:8px 16px;';
+          b.textContent = o[0];
+          b.onclick = function(){ var cambios = {}; cambios[n] = {}; cambios[n][o[1]] = r.id; guardarAyuda(cambios); };
+          t.appendChild(b);
+        });
+        caja.appendChild(t);
+      });
+      if(nueva) playShakeSound();
+    }
     function pintar(){
       var total = 0;
       lista.innerHTML = '';
       getStudentList().forEach(function(n){
         var f = document.createElement('div');
-        f.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1);';
+        f.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1);';
         var num = veces[n] || 0; total += num;
-        f.innerHTML = '<span style="flex:1;">' + esc(n) + (fuera[n] ? ' <b style="color:#ff8080;">(desactivado)</b>' : '') + '</span><span class="attempt-badge ' + (num === 0 ? 'zero' : (num < 3 ? 'multi' : 'many')) + '"><i class="fas fa-bell"></i> ' + num + '</span>';
+        f.innerHTML = '<span style="flex:1 0 100%;">' + esc(n) + (fuera[n] ? ' <b style="color:#ff8080;">(desactivado)</b>' : '') + '</span><span class="attempt-badge ' + (num === 0 ? 'zero' : (num < 3 ? 'multi' : 'many')) + '"><i class="fas fa-bell"></i> ' + num + '</span>';
         var b = document.createElement('button'); b.className = 'btn-mini';
         b.style.background = fuera[n] ? '#2e9b5e' : '#b13e4b';
         b.textContent = fuera[n] ? 'Reactivar' : 'Desactivar';
@@ -3029,6 +3142,12 @@ CARLOS LOPEZ"></textarea>
           ref.set({ at: firebase.firestore.FieldValue.serverTimestamp() }).catch(fbFallo);
           fbRoot().collection('alarmas').doc(n).set({ name: n, active: false }, { merge: true }).catch(function(){});
         };
+        var sel = document.createElement('select');
+        sel.style.cssText = 'background:#3d2c4a;color:#fff;border:1px solid #b8a0c8;border-radius:12px;padding:4px 6px;font-family:inherit;font-weight:700;';
+        var actual = cupoDe(cupos[n]);
+        [0,1,2,3,4,5].forEach(function(v){ sel.add(new Option(v + (v === 1 ? ' ayuda' : ' ayudas'), v, false, v === actual)); });
+        sel.onchange = function(){ var cambios = {}; cambios[n] = { cupo: Number(sel.value) }; guardarAyuda(cambios); };
+        f.appendChild(sel);
         f.appendChild(b); lista.appendChild(f);
       });
       k.querySelector('#fbTotal').textContent = 'Total de alertas: ' + total;
@@ -3038,8 +3157,17 @@ CARLOS LOPEZ"></textarea>
       pintar();
     }, error));
     ctrlStops.push(fbRoot().collection('alarmas').onSnapshot(function(qs){
-      veces = {}; qs.forEach(function(d){ veces[d.id] = Number(d.data().veces) || 0; });
-      pintar();
+      veces = {}; pedidas = {};
+      qs.forEach(function(d){
+        var x = d.data();
+        veces[d.id] = Number(x.veces) || 0;
+        if(x.ayudaReq && x.ayudaReq.estado === 'pendiente') pedidas[d.id] = x.ayudaReq;
+      });
+      pintar(); pintarSolicitudes();
+    }, error));
+    ctrlStops.push(fbAyudasDoc().onSnapshot(function(d){
+      cupos = (d.exists && d.data().alumnos) || {};
+      pintar(); pintarSolicitudes();
     }, error));
     k.querySelector('#fbCero').onclick = function(){
       if(!confirm('Reiniciar las alarmas? Se apagan las que esten sonando y el conteo vuelve a 0.')) return;
@@ -3050,6 +3178,8 @@ CARLOS LOPEZ"></textarea>
   }
 
   function fbBoot(){
+    var viejo = document.getElementById('fbEmail'); if(viejo) viejo.remove();
+    var chk = document.getElementById('fbShowPass'); if(chk) chk.parentNode.remove();
     var row = adminCodeInput.parentNode;
     var em = document.createElement('input');
     em.type = 'email'; em.id = 'fbEmail'; em.placeholder = 'Correo del profesor...'; em.maxLength = 80; em.autocomplete = 'username';
