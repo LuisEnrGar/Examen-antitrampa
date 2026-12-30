@@ -1180,7 +1180,7 @@ CARLOS LOPEZ"></textarea>
         scoreDisplayQ.innerHTML = '<i class="fas fa-star"></i> ' + score;
         scoreDisplayO.innerHTML = '<i class="fas fa-star"></i> ' + score;
         actualizarContadorAyudas();
-        triggerAlarm();
+        triggerAlarm(true);
         startExamTimer(state.examEndTime || 0);
         setTimeout(function(){ fbVigilarBloqueo(playerName); }, 0);
         return true;
@@ -1259,7 +1259,7 @@ CARLOS LOPEZ"></textarea>
     if(alarmInterval){ clearInterval(alarmInterval); alarmInterval = null; }
   }
 
-  function triggerAlarm(){
+  function triggerAlarm(recarga){
     if(alarmActive) return;
     alarmActive = true;
     abandonAlarm.classList.add('active');
@@ -1268,7 +1268,7 @@ CARLOS LOPEZ"></textarea>
     alarmCodeInput.focus();
     blockRefresh();
     startAlarmLoop();
-    fbAlarmaOn();
+    fbAlarmaOn(recarga);
   }
 
   function apagarAlarmaLocal(){
@@ -2728,7 +2728,7 @@ CARLOS LOPEZ"></textarea>
   }
   function fbFinish(name, attempt, ok, total, pts, max, grade, ayudas){
     if(!fbDb) return;
-    fbRoot().collection('resultados').add({ name: name, attempt: attempt, correct: ok, total: total, points: pts, max: max, grade: Number(grade.toFixed(1)), ayudas: ayudas, at: firebase.firestore.FieldValue.serverTimestamp() }).catch(function(e){ console.warn(e); });
+    fbRoot().collection('resultados').add({ name: name, attempt: attempt, correct: ok, total: total, points: pts, max: max, grade: Number(grade.toFixed(1)), ayudas: ayudas, detalle: JSON.stringify({ q: questions, a: userAnswers }), at: firebase.firestore.FieldValue.serverTimestamp() }).catch(function(e){ console.warn(e); });
   }
   function fbAfterUnlock(){
     if(!fbDb) return;
@@ -2740,28 +2740,31 @@ CARLOS LOPEZ"></textarea>
     var box = document.createElement('div');
     box.id = 'fbResBox';
     box.style.cssText = 'background:rgba(255,255,255,.05);border:1px solid rgba(var(--c-accent-rgb),.35);border-radius:20px;padding:20px;margin-top:12px;color:#c7d9e8;';
-    box.innerHTML = '<label style="margin-top:0;"><i class="fas fa-star"></i> Calificaciones de los alumnos</label><div class="attempts-summary" id="fbResSum"></div><div id="fbResOut" style="max-height:320px;overflow:auto;">Cargando...</div>';
+    box.innerHTML = '<label style="margin-top:0;"><i class="fas fa-star"></i> Calificaciones de los alumnos</label><div class="attempts-summary" id="fbResSum"></div><div id="fbResOut" style="max-height:320px;overflow:auto;">Cargando...</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;"><button class="btn btn-success" id="fbGuardar">Guardar examenes</button><button class="btn btn-danger" id="fbLimpiar" disabled>Limpiar calificaciones</button></div><p style="font-size:.8rem;margin-top:8px;">Primero guarda; despues se activa el boton para limpiar.</p>';
     adminUnlockedContent.insertBefore(box, lk.nextSibling);
     fbPanelControl(box);
     var sum = box.querySelector('#fbResSum'), out = box.querySelector('#fbResOut');
+    var docs = {};
+    fbBotonesExamen(box, docs);
     // se actualiza solo cada vez que un alumno termina
     fbResStop = fbRoot().collection('resultados').orderBy('at','desc').limit(500).onSnapshot(function(qs){
       if(qs.empty){ sum.innerHTML = ''; out.textContent = 'Aun no hay examenes terminados. Las calificaciones apareceran aqui.'; return; }
       var mejor = {}, filas = '';
       qs.forEach(function(d){
         var r = d.data(), nota = Number(r.grade) || 0;
+        docs[d.id] = r;
         var f = r.at && r.at.toDate ? r.at.toDate().toLocaleString() : '';
         if(mejor[r.name] === undefined || nota > mejor[r.name]) mejor[r.name] = nota;
         filas += '<tr style="border-top:1px solid rgba(255,255,255,.15);text-align:center;">'
           + '<td style="padding:8px 6px;text-align:left;">' + esc(r.name) + '</td>'
           + '<td style="padding:8px 6px;"><span class="attempt-badge ' + (nota < 6 ? 'many' : '') + '" style="min-width:56px;">' + nota.toFixed(1) + '</span></td>'
           + '<td>' + esc(r.correct) + '/' + esc(r.total) + '</td><td>' + esc(r.points) + '/' + esc(r.max) + '</td>'
-          + '<td>' + esc(r.attempt) + '</td><td>' + esc(f) + '</td></tr>';
+          + '<td>' + esc(r.attempt) + '</td><td>' + esc(f) + '</td><td><button class="btn-mini" data-ver="' + esc(d.id) + '">Ver examen</button></td></tr>';
       });
       var nombres = Object.keys(mejor);
       var prom = nombres.reduce(function(t,n){ return t + mejor[n]; }, 0) / nombres.length;
       sum.innerHTML = '<div class="sum-box"><b>' + nombres.length + '</b>Alumnos calificados</div><div class="sum-box"><b>' + prom.toFixed(1) + '</b>Promedio (mejor nota)</div>';
-      out.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:.85rem;color:#fff;"><tr><th style="text-align:left;">Alumno</th><th>Calificacion</th><th>Aciertos</th><th>Puntos</th><th>Intento</th><th>Fecha</th></tr>' + filas + '</table>';
+      out.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:.85rem;color:#fff;"><tr><th style="text-align:left;">Alumno</th><th>Calificacion</th><th>Aciertos</th><th>Puntos</th><th>Intento</th><th>Fecha</th><th>Examen</th></tr>' + filas + '</table>';
     }, function(e){
       console.warn(e);
       out.textContent = 'No se pudieron cargar las calificaciones (' + (e.code || e.message) + ').';
@@ -2773,14 +2776,70 @@ CARLOS LOPEZ"></textarea>
     fbDejarDeVigilar();
     if(fbResStop){ fbResStop(); fbResStop = null; }
     var old = document.getElementById('fbResBox'); if(old) old.remove();
+    var ver = document.getElementById('fbVer'); if(ver) ver.remove();
+  }
+  var ESTILO_EXAMEN = '<style>.ex{font-family:sans-serif;color:#111;text-align:left}.ex h3{margin:18px 0 8px}.ex .p{border:1px solid #ccc;border-radius:10px;padding:10px;margin-bottom:8px}.ex .p span,.ex .p div div{display:block;padding:3px 8px;border-radius:6px;margin-top:3px}.ex .correct-answer{background:#c9f2d6}.ex .incorrect-answer{background:#f8c9cf}</style>';
+  // todo lo que viene de la nube pasa por esc() porque lo escribe el dispositivo del alumno
+  function fbExamenHTML(r){
+    var f = r.at && r.at.toDate ? r.at.toDate().toLocaleString() : '';
+    var h = '<h3>' + esc(r.name) + ' - Calificacion ' + esc(r.grade) + ' (intento ' + esc(r.attempt) + ', ' + esc(f) + ')</h3>';
+    var x;
+    try{ x = JSON.parse(r.detalle); }catch(e){ x = null; }
+    if(!x || !x.q) return h + '<p>Este examen se hizo antes de la actualizacion y no guardo las respuestas.</p>';
+    try{
+      x.q.forEach(function(q, i){
+        var ua = null;
+        (x.a || []).forEach(function(a){ if(a.questionIndex === i) ua = a; });
+        var cuerpo = '';
+        if(qtype(q) === 'multiple'){
+          (q.options || []).forEach(function(o, k){
+            var elegida = ua && ua.selected === k, buena = q.correct === k;
+            cuerpo += '<span class="' + (buena ? 'correct-answer' : (elegida ? 'incorrect-answer' : '')) + '">' + String.fromCharCode(65 + k) + ') ' + esc(o) + (elegida ? ' (respuesta del alumno)' : '') + (buena ? ' - correcta' : '') + '</span>';
+          });
+          if(!ua || ua.noAnswer) cuerpo += '<span class="incorrect-answer">Sin responder</span>';
+        }else cuerpo = '<div>' + dynSummary(q, ua) + '</div>';
+        h += '<div class="p"><b>' + (i+1) + '. ' + esc(q.question) + '</b>' + cuerpo + '</div>';
+      });
+    }catch(e){ h += '<p>No se pudo leer este examen.</p>'; }
+    return h;
+  }
+  function fbBotonesExamen(box, docs){
+    var guardados = [], guardar = box.querySelector('#fbGuardar'), limpiar = box.querySelector('#fbLimpiar');
+    box.querySelector('#fbResOut').addEventListener('click', function(e){
+      var id = e.target.getAttribute('data-ver');
+      if(!id || !docs[id]) return;
+      var v = document.createElement('div'); v.id = 'fbVer';
+      v.style.cssText = 'position:fixed;inset:0;z-index:10000;background:#fff;overflow:auto;padding:16px;';
+      v.innerHTML = ESTILO_EXAMEN + '<button class="btn btn-secondary" style="max-width:200px;">Cerrar</button><div class="ex">' + fbExamenHTML(docs[id]) + '</div>';
+      v.querySelector('button').onclick = function(){ v.remove(); };
+      document.body.appendChild(v);
+    });
+    guardar.onclick = function(){
+      fbRoot().collection('resultados').orderBy('at','desc').get().then(function(qs){
+        if(qs.empty){ alert('No hay examenes para guardar.'); return; }
+        var cuerpo = '', ids = [];
+        qs.forEach(function(d){ ids.push(d.id); cuerpo += fbExamenHTML(d.data()); });
+        var html = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Examenes guardados</title>' + ESTILO_EXAMEN + '</head><body class="ex"><h2>' + esc(EMBEDDED_DATA.title || 'Examen') + ' - ' + ids.length + ' examenes</h2>' + cuerpo + '</body></html>';
+        var url = URL.createObjectURL(new Blob([html], { type:'text/html;charset=utf-8' }));
+        var a = document.createElement('a'); a.href = url; a.download = 'Examenes_' + new Date().toISOString().slice(0,10) + '.html';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 10000);
+        guardados = ids; limpiar.disabled = false;
+      }).catch(function(e){ alert('No se pudo guardar: ' + (e.code || e.message)); });
+    };
+    limpiar.onclick = function(){
+      if(!confirm('Revisa que el archivo se haya descargado. Se borraran ' + guardados.length + ' calificaciones guardadas. No se puede deshacer. Continuar?')) return;
+      var tareas = guardados.map(function(id){ return fbRoot().collection('resultados').doc(id).delete(); });
+      Promise.all(tareas).then(function(){ guardados = []; limpiar.disabled = true; alert('Calificaciones limpiadas.'); }).catch(fbFallo);
+    };
   }
   /* ----- Alarmas en vivo ----- */
   var alumnoStop = null, profeStop = null, profeBeep = null, pantallaActiva = null;
   function fbAlarmaDoc(){ return fbRoot().collection('alarmas').doc(playerName); }
-  function fbAlarmaOn(){
+  function fbAlarmaOn(recarga){
     if(!fbDb || !playerName) return;
     var ref = fbAlarmaDoc();
-    ref.set({ name: playerName, active: true, porCodigo: false, at: firebase.firestore.FieldValue.serverTimestamp() }).catch(function(e){ console.warn(e); });
+    ref.set({ name: playerName, active: true, porCodigo: false, veces: firebase.firestore.FieldValue.increment(recarga ? 0 : 1), at: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(function(e){ console.warn(e); });
     if(alumnoStop) alumnoStop();
     // si el profesor la apaga desde su dispositivo, se apaga aqui
     alumnoStop = ref.onSnapshot(function(d){
@@ -2891,7 +2950,7 @@ CARLOS LOPEZ"></textarea>
     var k = document.createElement('div');
     k.id = 'fbCtrl';
     k.style.cssText = 'background:rgba(255,255,255,.05);border:1px solid rgba(var(--c-accent-rgb),.35);border-radius:20px;padding:20px;margin-top:12px;color:#c7d9e8;';
-    k.innerHTML = '<label style="margin-top:0;"><i class="fas fa-play-circle"></i> Control del examen</label><p id="fbEst" style="margin:8px 0;">Consultando...</p><button class="btn btn-success" id="fbAbrir">Iniciar examen</button><label><i class="fas fa-user-slash"></i> Desactivar alumnos</label><div id="fbBloq" style="max-height:220px;overflow:auto;"></div>';
+    k.innerHTML = '<label style="margin-top:0;"><i class="fas fa-play-circle"></i> Control del examen</label><p id="fbEst" style="margin:8px 0;">Consultando...</p><button class="btn btn-success" id="fbAbrir">Iniciar examen</button><label><i class="fas fa-bell"></i> Alertas y desactivar alumnos</label><p id="fbTotal" style="margin:6px 0;">Total de alertas: 0</p><div id="fbBloq" style="max-height:260px;overflow:auto;"></div><button class="btn-mini" id="fbCero" style="margin-top:10px;">Poner alertas en 0</button>';
     antes.parentNode.insertBefore(k, antes);
     var est = k.querySelector('#fbEst'), btn = k.querySelector('#fbAbrir'), lista = k.querySelector('#fbBloq'), abierto = false;
     function error(e){ est.textContent = 'Error (' + (e.code || e.message) + '). Revisa las reglas de Firestore.'; }
@@ -2902,13 +2961,15 @@ CARLOS LOPEZ"></textarea>
       btn.className = 'btn ' + (abierto ? 'btn-danger' : 'btn-success');
     }, error));
     btn.onclick = function(){ fbEstado().set({ abierto: !abierto }).catch(fbFallo); };
-    ctrlStops.push(fbRoot().collection('bloqueados').onSnapshot(function(qs){
-      var fuera = {}; qs.forEach(function(d){ fuera[d.id] = true; });
+    var fuera = {}, veces = {};
+    function pintar(){
+      var total = 0;
       lista.innerHTML = '';
       getStudentList().forEach(function(n){
         var f = document.createElement('div');
         f.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1);';
-        f.innerHTML = '<span>' + esc(n) + (fuera[n] ? ' <b style="color:#ff8080;">(desactivado)</b>' : '') + '</span>';
+        var num = veces[n] || 0; total += num;
+        f.innerHTML = '<span style="flex:1;">' + esc(n) + (fuera[n] ? ' <b style="color:#ff8080;">(desactivado)</b>' : '') + '</span><span class="attempt-badge ' + (num === 0 ? 'zero' : (num < 3 ? 'multi' : 'many')) + '"><i class="fas fa-bell"></i> ' + num + '</span>';
         var b = document.createElement('button'); b.className = 'btn-mini';
         b.style.background = fuera[n] ? '#2e9b5e' : '#b13e4b';
         b.textContent = fuera[n] ? 'Reactivar' : 'Desactivar';
@@ -2921,7 +2982,22 @@ CARLOS LOPEZ"></textarea>
         };
         f.appendChild(b); lista.appendChild(f);
       });
+      k.querySelector('#fbTotal').textContent = 'Total de alertas: ' + total;
+    }
+    ctrlStops.push(fbRoot().collection('bloqueados').onSnapshot(function(qs){
+      fuera = {}; qs.forEach(function(d){ fuera[d.id] = true; });
+      pintar();
     }, error));
+    ctrlStops.push(fbRoot().collection('alarmas').onSnapshot(function(qs){
+      veces = {}; qs.forEach(function(d){ veces[d.id] = Number(d.data().veces) || 0; });
+      pintar();
+    }, error));
+    k.querySelector('#fbCero').onclick = function(){
+      if(!confirm('Borrar el conteo de alertas de todos los alumnos? Hazlo cuando nadie este en examen.')) return;
+      fbRoot().collection('alarmas').get().then(function(qs){
+        return Promise.all(qs.docs.map(function(d){ return d.ref.delete(); }));
+      }).catch(fbFallo);
+    };
   }
 
   function fbBoot(){
