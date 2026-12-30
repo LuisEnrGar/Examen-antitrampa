@@ -2740,7 +2740,7 @@ CARLOS LOPEZ"></textarea>
     var box = document.createElement('div');
     box.id = 'fbResBox';
     box.style.cssText = 'background:rgba(255,255,255,.05);border:1px solid rgba(var(--c-accent-rgb),.35);border-radius:20px;padding:20px;margin-top:12px;color:#c7d9e8;';
-    box.innerHTML = '<label style="margin-top:0;"><i class="fas fa-star"></i> Calificaciones de los alumnos</label><div class="attempts-summary" id="fbResSum"></div><div id="fbResOut" style="max-height:320px;overflow:auto;">Cargando...</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;"><button class="btn btn-success" id="fbGuardar">Guardar examenes</button><button class="btn btn-danger" id="fbLimpiar" disabled>Limpiar calificaciones</button></div><p style="font-size:.8rem;margin-top:8px;">Primero guarda; despues se activa el boton para limpiar.</p>';
+    box.innerHTML = '<label style="margin-top:0;"><i class="fas fa-star"></i> Calificaciones de los alumnos</label><div class="attempts-summary" id="fbResSum"></div><div id="fbResOut" style="max-height:320px;overflow:auto;">Cargando...</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;"><button class="btn btn-success" id="fbGuardar">Guardar examenes</button><button class="btn btn-danger" id="fbLimpiar">Limpiar calificaciones</button></div><p style="font-size:.8rem;margin-top:8px;">Al limpiar se descarga primero una copia y se pide confirmacion.</p>';
     adminUnlockedContent.insertBefore(box, lk.nextSibling);
     fbPanelControl(box);
     var sum = box.querySelector('#fbResSum'), out = box.querySelector('#fbResOut');
@@ -2778,59 +2778,89 @@ CARLOS LOPEZ"></textarea>
     var old = document.getElementById('fbResBox'); if(old) old.remove();
     var ver = document.getElementById('fbVer'); if(ver) ver.remove();
   }
-  var ESTILO_EXAMEN = '<style>.ex{font-family:sans-serif;color:#111;text-align:left}.ex h3{margin:18px 0 8px}.ex .p{border:1px solid #ccc;border-radius:10px;padding:10px;margin-bottom:8px}.ex .p span,.ex .p div div{display:block;padding:3px 8px;border-radius:6px;margin-top:3px}.ex .correct-answer{background:#c9f2d6}.ex .incorrect-answer{background:#f8c9cf}</style>';
+  // mismo diseno que la imagen de resultados, con los colores actuales del examen
+  function fbEstilo(){
+    var t = currentTheme;
+    return '<style>'
+    + '.ex{font-family:Quicksand,sans-serif;color:#fff;text-align:left;max-width:820px;margin:0 auto}'
+    + '.ex .hoja{background:linear-gradient(145deg,' + t.bg1 + ',' + t.bg2 + ');border-radius:20px;padding:18px;margin:14px 0}'
+    + '.ex .cab{text-align:center;border-bottom:3px solid ' + t.accent + ';padding-bottom:12px;margin-bottom:16px}'
+    + '.ex .cab h2{font-size:1.4rem;margin:0}.ex .cab h2 i{color:' + t.accent + '}.ex .cab div{color:' + t.light + ';font-size:.85rem}'
+    + '.ex .jug{background:rgba(' + t.accentRgb + ',.15);border:1px solid rgba(' + t.accentRgb + ',.35);border-radius:10px;padding:10px;margin-bottom:14px;text-align:center}'
+    + '.ex .p{background:rgba(255,255,255,.06);border-left:4px solid ' + t.accent + ';border-radius:12px;padding:12px 14px;margin-bottom:10px}'
+    + '.ex .t{font-weight:600}.ex .t small{color:' + t.light + '}'
+    + '.ex .r{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;color:#c7d9e8;font-size:.9rem}'
+    + '.ex .r span{display:inline-block;padding:4px 12px;border-radius:15px;border:2px solid transparent;font-weight:600}'
+    + '.ex .r .correct-answer{background:#2e9b5e;border-color:#7dffb0;color:#fff}'
+    + '.ex .r .incorrect-answer{background:#b13e4b;border-color:#ff8f9c;color:#fff}'
+    + '.ex .r .user-answer{border-color:' + t.accent + '}.ex .pair-row{width:100%;display:flex;flex-wrap:wrap;gap:8px}'
+    + '</style>';
+  }
   // todo lo que viene de la nube pasa por esc() porque lo escribe el dispositivo del alumno
   function fbExamenHTML(r){
     var f = r.at && r.at.toDate ? r.at.toDate().toLocaleString() : '';
-    var h = '<h3>' + esc(r.name) + ' - Calificacion ' + esc(r.grade) + ' (intento ' + esc(r.attempt) + ', ' + esc(f) + ')</h3>';
+    var h = '<div class="hoja"><div class="cab"><h2><i class="fas fa-graduation-cap"></i> EXAMEN DEL ALUMNO: ' + esc(EMBEDDED_DATA.title || 'Examen') + '</h2><div>' + esc(EMBEDDED_DATA.subtitle || '') + '</div></div>'
+      + '<div class="jug">Jugador: ' + esc(r.name) + ' &nbsp; Calificacion: ' + esc(r.grade) + ' &nbsp; Puntuacion: ' + esc(r.points) + ' pts &nbsp; Aciertos: ' + esc(r.correct) + '/' + esc(r.total) + ' &nbsp; Intento #' + esc(r.attempt) + '<br><small>' + esc(f) + '</small></div>';
     var x;
     try{ x = JSON.parse(r.detalle); }catch(e){ x = null; }
-    if(!x || !x.q) return h + '<p>Este examen se hizo antes de la actualizacion y no guardo las respuestas.</p>';
+    if(!x || !x.q) return h + '<p>Este examen se hizo antes de la actualizacion y no guardo las respuestas.</p></div>';
     try{
       x.q.forEach(function(q, i){
         var ua = null;
         (x.a || []).forEach(function(a){ if(a.questionIndex === i) ua = a; });
+        var sin = !ua || ua.noAnswer;
+        var fr = sin ? 0 : (ua.fraction !== undefined ? ua.fraction : (ua.selected === q.correct ? 1 : 0));
+        var estado = sin ? '\u23F0 Sin responder' : (ua.manual ? '\uD83D\uDCDD Revision del profesor' : (fr >= 1 ? '\u2705 Correcta' : (fr > 0 ? '\uD83D\uDFE1 Parcial ' + Math.round(fr*100) + '%' : '\u274C Incorrecta')));
         var cuerpo = '';
         if(qtype(q) === 'multiple'){
           (q.options || []).forEach(function(o, k){
-            var elegida = ua && ua.selected === k, buena = q.correct === k;
-            cuerpo += '<span class="' + (buena ? 'correct-answer' : (elegida ? 'incorrect-answer' : '')) + '">' + String.fromCharCode(65 + k) + ') ' + esc(o) + (elegida ? ' (respuesta del alumno)' : '') + (buena ? ' - correcta' : '') + '</span>';
+            var elegida = !sin && ua.selected === k, buena = q.correct === k;
+            cuerpo += '<span class="' + (buena ? 'correct-answer' : (elegida ? 'incorrect-answer' : '')) + '">' + String.fromCharCode(97 + k) + ') ' + esc(o) + (buena ? ' \u2714' : (elegida ? ' \u2718' : '')) + '</span>';
           });
-          if(!ua || ua.noAnswer) cuerpo += '<span class="incorrect-answer">Sin responder</span>';
-        }else cuerpo = '<div>' + dynSummary(q, ua) + '</div>';
-        h += '<div class="p"><b>' + (i+1) + '. ' + esc(q.question) + '</b>' + cuerpo + '</div>';
+        }else cuerpo = dynSummary(q, ua);
+        h += '<div class="p"><div class="t">' + (i+1) + '. ' + esc(q.question) + ' <small>(' + estado + ' ' + esc(q.weight || 10) + 'pts)</small></div><div class="r">' + cuerpo + '</div></div>';
       });
     }catch(e){ h += '<p>No se pudo leer este examen.</p>'; }
-    return h;
+    return h + '</div>';
   }
   function fbBotonesExamen(box, docs){
-    var guardados = [], guardar = box.querySelector('#fbGuardar'), limpiar = box.querySelector('#fbLimpiar');
+    var guardar = box.querySelector('#fbGuardar'), limpiar = box.querySelector('#fbLimpiar');
     box.querySelector('#fbResOut').addEventListener('click', function(e){
       var id = e.target.getAttribute('data-ver');
       if(!id || !docs[id]) return;
       var v = document.createElement('div'); v.id = 'fbVer';
-      v.style.cssText = 'position:fixed;inset:0;z-index:10000;background:#fff;overflow:auto;padding:16px;';
-      v.innerHTML = ESTILO_EXAMEN + '<button class="btn btn-secondary" style="max-width:200px;">Cerrar</button><div class="ex">' + fbExamenHTML(docs[id]) + '</div>';
+      v.style.cssText = 'position:fixed;inset:0;z-index:10000;background:' + currentTheme.bg1 + ';overflow:auto;padding:12px;';
+      v.innerHTML = fbEstilo() + '<button class="btn btn-secondary" style="max-width:200px;">Cerrar</button><div class="ex">' + fbExamenHTML(docs[id]) + '</div>';
       v.querySelector('button').onclick = function(){ v.remove(); };
       document.body.appendChild(v);
     });
-    guardar.onclick = function(){
-      fbRoot().collection('resultados').orderBy('at','desc').get().then(function(qs){
-        if(qs.empty){ alert('No hay examenes para guardar.'); return; }
+    function descargar(){
+      return fbRoot().collection('resultados').orderBy('at','desc').get().then(function(qs){
+        if(qs.empty){ alert('No hay examenes para guardar.'); return []; }
         var cuerpo = '', ids = [];
         qs.forEach(function(d){ ids.push(d.id); cuerpo += fbExamenHTML(d.data()); });
-        var html = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Examenes guardados</title>' + ESTILO_EXAMEN + '</head><body class="ex"><h2>' + esc(EMBEDDED_DATA.title || 'Examen') + ' - ' + ids.length + ' examenes</h2>' + cuerpo + '</body></html>';
+        var html = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Examenes guardados</title>'
+          + '<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">'
+          + fbEstilo() + '</head><body style="margin:0;padding:12px;background:' + currentTheme.bg1 + ';-webkit-print-color-adjust:exact;print-color-adjust:exact;"><div class="ex">' + cuerpo + '</div></body></html>';
         var url = URL.createObjectURL(new Blob([html], { type:'text/html;charset=utf-8' }));
         var a = document.createElement('a'); a.href = url; a.download = 'Examenes_' + new Date().toISOString().slice(0,10) + '.html';
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function(){ URL.revokeObjectURL(url); }, 10000);
-        guardados = ids; limpiar.disabled = false;
-      }).catch(function(e){ alert('No se pudo guardar: ' + (e.code || e.message)); });
-    };
+        return ids;
+      });
+    }
+    function fallo(e){ alert('No se pudo completar: ' + (e.code || e.message)); }
+    guardar.onclick = function(){ descargar().catch(fallo); };
+    // limpiar siempre guarda una copia antes de borrar
     limpiar.onclick = function(){
-      if(!confirm('Revisa que el archivo se haya descargado. Se borraran ' + guardados.length + ' calificaciones guardadas. No se puede deshacer. Continuar?')) return;
-      var tareas = guardados.map(function(id){ return fbRoot().collection('resultados').doc(id).delete(); });
-      Promise.all(tareas).then(function(){ guardados = []; limpiar.disabled = true; alert('Calificaciones limpiadas.'); }).catch(fbFallo);
+      descargar().then(function(ids){
+        if(!ids.length) return;
+        setTimeout(function(){
+          if(!confirm('Se descargo una copia. Revisa que este en tus descargas. Borrar ' + ids.length + ' calificaciones? No se puede deshacer.')) return;
+          Promise.all(ids.map(function(id){ return fbRoot().collection('resultados').doc(id).delete(); }))
+            .then(function(){ alert('Calificaciones limpiadas.'); }).catch(fallo);
+        }, 1500);
+      }).catch(fallo);
     };
   }
   /* ----- Alarmas en vivo ----- */
