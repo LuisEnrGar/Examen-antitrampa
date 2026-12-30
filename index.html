@@ -1182,6 +1182,7 @@ CARLOS LOPEZ"></textarea>
         actualizarContadorAyudas();
         triggerAlarm();
         startExamTimer(state.examEndTime || 0);
+        setTimeout(function(){ fbVigilarBloqueo(playerName); }, 0);
         return true;
       }
     }catch(e){}
@@ -1524,6 +1525,8 @@ CARLOS LOPEZ"></textarea>
   function showScreen(screenId){
     document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
     document.getElementById(screenId).classList.add('active');
+    // el boton Profesor solo se ve en la pantalla de inicio
+    adminToggle.style.display = screenId === 'registerScreen' ? '' : 'none';
   }
 
   function stopTimer(){
@@ -1753,7 +1756,11 @@ CARLOS LOPEZ"></textarea>
     }
   }
 
+  // nadie empieza sin que el profesor lo haya iniciado y sin estar desactivado
   function iniciarExamen(name){
+    fbPermiso(name, function(){ comenzarExamen(name); });
+  }
+  function comenzarExamen(name){
     initAudioContext();
     if(alarmActive) return;
     playerName = name;
@@ -1773,6 +1780,7 @@ CARLOS LOPEZ"></textarea>
     actualizarContadorAyudas();
     startExamTimer();
     showQuestion();
+    fbVigilarBloqueo(playerName);
     currentAttempt = saveAttempt(playerName);
     fbStartAttempt(playerName, currentAttempt);
   }
@@ -2729,6 +2737,7 @@ CARLOS LOPEZ"></textarea>
     box.style.cssText = 'background:rgba(255,255,255,.05);border:1px solid rgba(var(--c-accent-rgb),.35);border-radius:20px;padding:20px;margin-top:12px;color:#c7d9e8;';
     box.innerHTML = '<label style="margin-top:0;"><i class="fas fa-star"></i> Calificaciones de los alumnos</label><div class="attempts-summary" id="fbResSum"></div><div id="fbResOut" style="max-height:320px;overflow:auto;">Cargando...</div>';
     adminUnlockedContent.insertBefore(box, lk.nextSibling);
+    fbPanelControl(box);
     var sum = box.querySelector('#fbResSum'), out = box.querySelector('#fbResOut');
     // se actualiza solo cada vez que un alumno termina
     fbResStop = fbRoot().collection('resultados').orderBy('at','desc').limit(500).onSnapshot(function(qs){
@@ -2815,6 +2824,99 @@ CARLOS LOPEZ"></textarea>
     if(profeBeep){ clearInterval(profeBeep); profeBeep = null; }
     if(pantallaActiva){ pantallaActiva.release().catch(function(){}); pantallaActiva = null; }
     var c = document.getElementById('fbAlarmas'); if(c) c.remove();
+    ctrlStops.forEach(function(f){ f(); }); ctrlStops = [];
+    var k = document.getElementById('fbCtrl'); if(k) k.remove();
+  }
+
+  /* ----- Inicio del examen y alumnos desactivados ----- */
+  var esperaStops = [], bloqueoStop = null, ctrlStops = [];
+  function fbEstado(){ return fbRoot().collection('control').doc('estado'); }
+  function fbAviso(titulo, texto, cancelar){
+    var v = document.getElementById('fbAviso');
+    if(!v){
+      v = document.createElement('div'); v.id = 'fbAviso';
+      v.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:10002;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;text-align:center;color:#fff;';
+      document.body.appendChild(v);
+    }
+    v.innerHTML = '<h2>' + titulo + '</h2><p>' + texto + '</p>';
+    if(cancelar){
+      var b = document.createElement('button'); b.className = 'btn btn-secondary'; b.style.maxWidth = '220px'; b.textContent = 'Cancelar';
+      b.onclick = function(){ fbDejarDeEsperar(); fbQuitarAviso(); };
+      v.appendChild(b);
+    }
+  }
+  function fbQuitarAviso(){ var v = document.getElementById('fbAviso'); if(v) v.remove(); }
+  function fbDejarDeEsperar(){ esperaStops.forEach(function(f){ f(); }); esperaStops = []; }
+  function fbPermiso(name, empezar){
+    if(!fbDb){ fbAviso('Sin conexion', 'Revisa tu internet y recarga la pagina.'); return; }
+    fbDejarDeEsperar();
+    var abierto = null, bloqueado = null;
+    function revisar(){
+      if(abierto === null || bloqueado === null) return;
+      if(bloqueado){ fbDejarDeEsperar(); fbExpulsar(); fbVigilarBloqueo(name); return; }
+      if(!abierto){ fbAviso('Espera a tu profesor', 'El examen comenzara solo cuando el profesor lo inicie. No cierres esta pagina.', true); return; }
+      fbDejarDeEsperar(); fbQuitarAviso(); empezar();
+    }
+    function error(e){ console.warn(e); fbDejarDeEsperar(); fbAviso('No se pudo consultar al profesor', 'Avisa a tu profesor (' + (e.code || e.message) + ').', true); }
+    fbAviso('Un momento', 'Consultando si el examen ya inicio...', true);
+    esperaStops.push(fbEstado().onSnapshot(function(d){ abierto = !!(d.exists && d.data().abierto); revisar(); }, error));
+    esperaStops.push(fbRoot().collection('bloqueados').doc(name).onSnapshot(function(d){ bloqueado = d.exists; revisar(); }, error));
+  }
+  function fbExpulsar(){
+    stopTimer();
+    gameFinished = true; isInExam = false;
+    apagarAlarmaLocal();
+    if(alumnoStop){ alumnoStop(); alumnoStop = null; }
+    cerrarModalAyuda();
+    sessionStorage.removeItem(EXAM_STATE_KEY);
+    showScreen('registerScreen');
+    fbAviso('Examen desactivado', 'Tu profesor desactivo tu examen. Ya no puedes contestarlo.');
+  }
+  function fbVigilarBloqueo(name){
+    if(!fbDb) return;
+    if(bloqueoStop) bloqueoStop();
+    var fuera = false;
+    bloqueoStop = fbRoot().collection('bloqueados').doc(name).onSnapshot(function(d){
+      if(d.exists){ fuera = true; fbExpulsar(); }
+      else if(fuera){ fuera = false; fbQuitarAviso(); }
+    }, function(e){ console.warn(e); });
+  }
+  function fbFallo(e){ alert('No se pudo guardar: ' + (e.code || e.message)); }
+  function fbPanelControl(antes){
+    var k = document.createElement('div');
+    k.id = 'fbCtrl';
+    k.style.cssText = 'background:rgba(255,255,255,.05);border:1px solid rgba(var(--c-accent-rgb),.35);border-radius:20px;padding:20px;margin-top:12px;color:#c7d9e8;';
+    k.innerHTML = '<label style="margin-top:0;"><i class="fas fa-play-circle"></i> Control del examen</label><p id="fbEst" style="margin:8px 0;">Consultando...</p><button class="btn btn-success" id="fbAbrir">Iniciar examen</button><label><i class="fas fa-user-slash"></i> Desactivar alumnos</label><div id="fbBloq" style="max-height:220px;overflow:auto;"></div>';
+    antes.parentNode.insertBefore(k, antes);
+    var est = k.querySelector('#fbEst'), btn = k.querySelector('#fbAbrir'), lista = k.querySelector('#fbBloq'), abierto = false;
+    function error(e){ est.textContent = 'Error (' + (e.code || e.message) + '). Revisa las reglas de Firestore.'; }
+    ctrlStops.push(fbEstado().onSnapshot(function(d){
+      abierto = !!(d.exists && d.data().abierto);
+      est.textContent = abierto ? 'Examen INICIADO: los alumnos pueden contestar.' : 'Examen sin iniciar: los alumnos deben esperar.';
+      btn.textContent = abierto ? 'Cerrar examen' : 'Iniciar examen';
+      btn.className = 'btn ' + (abierto ? 'btn-danger' : 'btn-success');
+    }, error));
+    btn.onclick = function(){ fbEstado().set({ abierto: !abierto }).catch(fbFallo); };
+    ctrlStops.push(fbRoot().collection('bloqueados').onSnapshot(function(qs){
+      var fuera = {}; qs.forEach(function(d){ fuera[d.id] = true; });
+      lista.innerHTML = '';
+      getStudentList().forEach(function(n){
+        var f = document.createElement('div');
+        f.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1);';
+        f.innerHTML = '<span>' + esc(n) + (fuera[n] ? ' <b style="color:#ff8080;">(desactivado)</b>' : '') + '</span>';
+        var b = document.createElement('button'); b.className = 'btn-mini';
+        b.style.background = fuera[n] ? '#2e9b5e' : '#b13e4b';
+        b.textContent = fuera[n] ? 'Reactivar' : 'Desactivar';
+        b.onclick = function(){
+          var ref = fbRoot().collection('bloqueados').doc(n);
+          if(fuera[n]){ ref.delete().catch(fbFallo); return; }
+          if(!confirm('Desactivar el examen de ' + n + '?')) return;
+          ref.set({ at: firebase.firestore.FieldValue.serverTimestamp() }).catch(fbFallo);
+          fbRoot().collection('alarmas').doc(n).set({ name: n, active: false }, { merge: true }).catch(function(){});
+        };
+        f.appendChild(b); lista.appendChild(f);
+      });
+    }, error));
   }
 
   function fbBoot(){
