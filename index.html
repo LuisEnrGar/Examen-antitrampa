@@ -2999,7 +2999,7 @@ CARLOS LOPEZ"></textarea>
     var k = document.createElement('div');
     k.id = 'fbCtrl';
     k.style.cssText = 'background:rgba(255,255,255,.05);border:1px solid rgba(var(--c-accent-rgb),.35);border-radius:20px;padding:20px;margin-top:12px;color:#c7d9e8;';
-    k.innerHTML = '<label style="margin-top:0;"><i class="fas fa-play-circle"></i> Control del examen</label><p id="fbEst" style="margin:8px 0;">Consultando...</p><button class="btn btn-success" id="fbAbrir">Iniciar examen</button><label><i class="fas fa-bell"></i> Alertas y desactivar alumnos</label><p id="fbTotal" style="margin:6px 0;">Total de alertas: 0</p><div id="fbBloq" style="max-height:260px;overflow:auto;"></div><button class="btn-mini" id="fbCero" style="margin-top:10px;">Poner alertas en 0</button>';
+    k.innerHTML = '<label style="margin-top:0;"><i class="fas fa-play-circle"></i> Control del examen</label><p id="fbEst" style="margin:8px 0;">Consultando...</p><button class="btn btn-success" id="fbAbrir">Iniciar examen</button><label><i class="fas fa-bell"></i> Alertas y desactivar alumnos</label><p id="fbTotal" style="margin:6px 0;">Total de alertas: 0</p><div id="fbBloq" style="max-height:260px;overflow:auto;"></div><button class="btn btn-danger" id="fbCero" style="margin-top:12px;"><i class="fas fa-bell-slash"></i> Reiniciar alarmas</button>';
     antes.parentNode.insertBefore(k, antes);
     var est = k.querySelector('#fbEst'), btn = k.querySelector('#fbAbrir'), lista = k.querySelector('#fbBloq'), abierto = false;
     function error(e){ est.textContent = 'Error (' + (e.code || e.message) + '). Revisa las reglas de Firestore.'; }
@@ -3042,9 +3042,9 @@ CARLOS LOPEZ"></textarea>
       pintar();
     }, error));
     k.querySelector('#fbCero').onclick = function(){
-      if(!confirm('Borrar el conteo de alertas de todos los alumnos? Hazlo cuando nadie este en examen.')) return;
+      if(!confirm('Reiniciar las alarmas? Se apagan las que esten sonando y el conteo vuelve a 0.')) return;
       fbRoot().collection('alarmas').get().then(function(qs){
-        return Promise.all(qs.docs.map(function(d){ return d.ref.delete(); }));
+        return Promise.all(qs.docs.map(function(d){ return d.ref.set({ active: false, veces: 0 }, { merge: true }); }));
       }).catch(fbFallo);
     };
   }
