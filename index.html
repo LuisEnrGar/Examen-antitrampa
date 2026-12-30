@@ -1639,7 +1639,7 @@ CARLOS LOPEZ"></textarea>
     progressTextO.textContent = 'Pregunta ' + (currentIndex+1) + ' de ' + questions.length;
     scoreDisplayO.innerHTML = '<i class="fas fa-star"></i> ' + score;
     optionsBtns.forEach(function(btn, idx){
-      btn.textContent = (q.options||[])[idx] || '---';
+      btn.textContent = String.fromCharCode(65 + idx) + ') ' + ((q.options||[])[idx] || '---');
       btn.className = 'option-btn';
       btn.disabled = false;
       btn.dataset.correct = (idx === q.correct) ? 'true' : 'false';
@@ -1768,6 +1768,11 @@ CARLOS LOPEZ"></textarea>
     displayNameO.innerHTML = '<i class="fas fa-user"></i> ' + playerName;
     questions = shuffleArray(JSON.parse(JSON.stringify(getStoredQuestions() || editingQuestions)));
     questions.forEach(randomizeAnswers);
+    // quita numeros y letras escritos en el texto para que no delaten el orden original
+    questions.forEach(function(q){
+      q.question = String(q.question).replace(/^\s*\d+\s*[.)]\s+/, '');
+      if(qtype(q) === 'multiple' && q.options) q.options = q.options.map(function(o){ return String(o).replace(/^\s*[A-Da-d]\)\s*/, ''); });
+    });
     userAnswers = [];
     currentIndex = 0;
     score = 0;
