@@ -8,6 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root{--c-bg1:#0a1a3a;--c-bg2:#1a3a7a;--c-bg3:#cc6600;--c-accent:#ff7b00;--c-accent-rgb:255,123,0;--c-light:#ffaa55;--c-dark:#b85a00;--c-hover:#ff8c1a}
     .theme-editor{background:rgba(255,255,255,0.05);border-radius:20px;padding:20px;margin-top:20px;border:1px solid rgba(var(--c-accent-rgb),0.15)}
@@ -2740,7 +2741,7 @@ CARLOS LOPEZ"></textarea>
     var box = document.createElement('div');
     box.id = 'fbResBox';
     box.style.cssText = 'background:rgba(255,255,255,.05);border:1px solid rgba(var(--c-accent-rgb),.35);border-radius:20px;padding:20px;margin-top:12px;color:#c7d9e8;';
-    box.innerHTML = '<label style="margin-top:0;"><i class="fas fa-star"></i> Calificaciones de los alumnos</label><div class="attempts-summary" id="fbResSum"></div><div id="fbResOut" style="max-height:320px;overflow:auto;">Cargando...</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;"><button class="btn btn-success" id="fbGuardar">Guardar examenes</button><button class="btn btn-danger" id="fbLimpiar">Limpiar calificaciones</button></div><p style="font-size:.8rem;margin-top:8px;">Al limpiar se descarga primero una copia y se pide confirmacion.</p>';
+    box.innerHTML = '<label style="margin-top:0;"><i class="fas fa-star"></i> Calificaciones de los alumnos</label><div class="attempts-summary" id="fbResSum"></div><div id="fbResOut" style="max-height:320px;overflow:auto;">Cargando...</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;"><button class="btn btn-success" id="fbGuardar">Guardar calificaciones (PDF)</button><button class="btn btn-danger" id="fbLimpiar">Limpiar calificaciones</button></div><p style="font-size:.8rem;margin-top:8px;">El PDF usa los colores que tengas activos. Limpiar borra sin guardar.</p>';
     adminUnlockedContent.insertBefore(box, lk.nextSibling);
     fbPanelControl(box);
     var sum = box.querySelector('#fbResSum'), out = box.querySelector('#fbResOut');
@@ -2834,32 +2835,50 @@ CARLOS LOPEZ"></textarea>
       v.querySelector('button').onclick = function(){ v.remove(); };
       document.body.appendChild(v);
     });
+    // un solo PDF: cada examen ocupa una hoja completa (se reduce si es largo)
     function descargar(){
+      if(!window.jspdf || !window.html2canvas) return Promise.reject(new Error('No cargo el generador de PDF. Revisa tu internet y recarga.'));
       return fbRoot().collection('resultados').orderBy('at','desc').get().then(function(qs){
         if(qs.empty){ alert('No hay examenes para guardar.'); return []; }
-        var cuerpo = '', ids = [];
-        qs.forEach(function(d){ ids.push(d.id); cuerpo += fbExamenHTML(d.data()); });
-        var html = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Examenes guardados</title>'
-          + '<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">'
-          + fbEstilo() + '</head><body style="margin:0;padding:12px;background:' + currentTheme.bg1 + ';-webkit-print-color-adjust:exact;print-color-adjust:exact;"><div class="ex">' + cuerpo + '</div></body></html>';
-        var url = URL.createObjectURL(new Blob([html], { type:'text/html;charset=utf-8' }));
-        var a = document.createElement('a'); a.href = url; a.download = 'Examenes_' + new Date().toISOString().slice(0,10) + '.html';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function(){ URL.revokeObjectURL(url); }, 10000);
-        return ids;
+        var lista = [], ids = [];
+        qs.forEach(function(d){ ids.push(d.id); lista.push(d.data()); });
+        lista.sort(function(x,y){ return String(x.name).localeCompare(String(y.name)) || x.attempt - y.attempt; });
+        var pdf = new window.jspdf.jsPDF({ unit:'mm', format:'letter', compress:true });
+        var ancho = pdf.internal.pageSize.getWidth(), alto = pdf.internal.pageSize.getHeight();
+        var molde = document.createElement('div');
+        molde.style.cssText = 'position:fixed;left:-9999px;top:0;width:820px;';
+        document.body.appendChild(molde);
+        var texto = guardar.textContent;
+        guardar.disabled = limpiar.disabled = true;
+        function terminar(){ molde.remove(); guardar.textContent = texto; guardar.disabled = limpiar.disabled = false; }
+        var cadena = Promise.resolve();
+        lista.forEach(function(r, i){
+          cadena = cadena.then(function(){
+            guardar.textContent = 'Creando PDF ' + (i+1) + ' de ' + lista.length + '...';
+            molde.innerHTML = fbEstilo() + '<div class="ex">' + fbExamenHTML(r) + '</div>';
+            var hoja = molde.querySelector('.hoja');
+            hoja.style.margin = '0'; hoja.style.borderRadius = '0';
+            return html2canvas(hoja, { scale:1.5, backgroundColor:currentTheme.bg1, logging:false }).then(function(c){
+              if(i > 0) pdf.addPage();
+              pdf.setFillColor(currentTheme.bg1); pdf.rect(0, 0, ancho, alto, 'F');
+              var k = Math.min(ancho / c.width, alto / c.height);
+              pdf.addImage(c.toDataURL('image/jpeg', 0.9), 'JPEG', (ancho - c.width*k) / 2, 0, c.width*k, c.height*k);
+            });
+          });
+        });
+        return cadena.then(function(){
+          pdf.save('Examenes_' + new Date().toISOString().slice(0,10) + '.pdf');
+          terminar(); return ids;
+        }, function(e){ terminar(); throw e; });
       });
     }
     function fallo(e){ alert('No se pudo completar: ' + (e.code || e.message)); }
     guardar.onclick = function(){ descargar().catch(fallo); };
-    // limpiar siempre guarda una copia antes de borrar
+    // limpiar solo pide confirmacion y borra
     limpiar.onclick = function(){
-      descargar().then(function(ids){
-        if(!ids.length) return;
-        setTimeout(function(){
-          if(!confirm('Se descargo una copia. Revisa que este en tus descargas. Borrar ' + ids.length + ' calificaciones? No se puede deshacer.')) return;
-          Promise.all(ids.map(function(id){ return fbRoot().collection('resultados').doc(id).delete(); }))
-            .then(function(){ alert('Calificaciones limpiadas.'); }).catch(fallo);
-        }, 1500);
+      if(!confirm('Estas seguro de borrar las calificaciones?')) return;
+      fbRoot().collection('resultados').get().then(function(qs){
+        return Promise.all(qs.docs.map(function(d){ return d.ref.delete(); }));
       }).catch(fallo);
     };
   }
